@@ -4,7 +4,7 @@ import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-height
 import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261202d';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
-import { swatchEl } from './swatches.js?v=20261202j';
+import { swatchEl } from './swatches.js?v=20261202k';
 import { applyGlobalMaterialSelections, defaultStockMaterials, sharedStockChoices, splitStockAppearance, STOCK_FIELDS, STOCK_THICKNESSES } from './material-presets.js?v=20261106aq';
 import { CONNECTOR_REFERENCES, HARDWARE_CATEGORIES, HARDWARE_LIBRARY, THIN_HINGE_SCREWS, applyHardwarePreset, hardwarePreset, selectedHardware } from './hardware-library.js?v=20261106aq';
 

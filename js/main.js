@@ -3,7 +3,7 @@ import { initTabletViews } from './tablet-ui.js?v=20261102a';
 import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202d';
 // main.js - Application entry point
 import { CabinetViewport } from './three-viewport.js?v=20261106as';
-import { CabinetForm } from './form-ui.js?v=20261202j';
+import { CabinetForm } from './form-ui.js?v=20261202k';
 import { computePanels } from './cabinet-math.js?v=20261106aq';
 import { downloadManufacturingZip, downloadPanelDxf, downloadSheetDxf, downloadProjectFile } from './dxf-writer.js?v=20261106aq';
 import { buildNestingPlan } from './nesting.js?v=20261105h';

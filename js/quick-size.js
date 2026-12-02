@@ -3,6 +3,7 @@
 import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261202d';
 
 const KEYS = [['width', 'Width'], ['height', 'Height'], ['depth', 'Depth']];
+const RANGE = { width: [200, 2400], height: [200, 2400], depth: [200, 900] }; // mm limits for the slider
 const STEP_MM = { metric: 10, cm: 10, imperial: 25.4, ftin: 25.4 }; // 1 cm, or 1 inch on a tape
 const MIN_MM = 100, MAX_MM = 4000;
 
@@ -28,7 +29,8 @@ function build(host) {
     row.innerHTML = `<span class="qs-label">${label}</span>
       <button type="button" class="qs-btn" data-d="-1" aria-label="${label} smaller">−</button>
       <input class="qs-val" data-qs="${key}" type="text" inputmode="decimal" aria-label="${label}" autocomplete="off">
-      <button type="button" class="qs-btn" data-d="1" aria-label="${label} larger">+</button>`;
+      <button type="button" class="qs-btn" data-d="1" aria-label="${label} larger">+</button>
+      <input class="qs-range" data-qs-range="${key}" type="range" min="${RANGE[key][0]}" max="${RANGE[key][1]}" step="1" aria-label="${label} slider">`;
     body.appendChild(row);
   }
   card.querySelector('.qs-head').addEventListener('click', e => {
@@ -44,13 +46,28 @@ function build(host) {
     const step = STEP_MM[getDisplayUnits()] || 10;
     commit(input, readLength(input) + Number(btn.dataset.d) * step);
   });
+  let pending = null;
+  card.addEventListener('input', e => {
+    const r = e.target.closest('.qs-range');
+    if (!r) return;
+    const step = STEP_MM[getDisplayUnits()] || 10;
+    const mm = Math.round(Number(r.value) / step) * step; // snap to 1 cm or 1 inch
+    const input = field(r.dataset.qsRange);
+    if (!input) return;
+    const box = card.querySelector(`.qs-val[data-qs="${r.dataset.qsRange}"]`);
+    if (box) box.value = formatLength(mm);          // numbers move with the thumb
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => commit(input, mm)); // rebuild the model at most once per frame
+  });
   card.addEventListener('change', e => {
+    if (e.target.closest('.qs-range')) return;
     const box = e.target.closest('.qs-val');
     if (!box) return;
     const input = field(box.dataset.qs);
     const mm = parseLength(box.value);
     if (input && Number.isFinite(mm) && mm > 0) commit(input, mm); else sync(card, true);
   });
+  if (matchMedia('(max-width: 600px)').matches) { card.classList.add('collapsed'); card.querySelector('.qs-head').setAttribute('aria-expanded', 'false'); }
   host.appendChild(card);
   return card;
 }
@@ -59,8 +76,11 @@ function sync(card, force) {
   for (const box of card.querySelectorAll('.qs-val')) {
     const input = field(box.dataset.qs);
     if (!input || (!force && document.activeElement === box)) continue;
-    const text = formatLength(readLength(input));
+    const mmVal = readLength(input);
+    const text = formatLength(mmVal);
     if (box.value !== text) box.value = text;
+    const r = box.parentElement.querySelector('.qs-range');
+    if (r && document.activeElement !== r && Number(r.value) !== Math.round(mmVal)) r.value = Math.round(mmVal);
   }
 }
 

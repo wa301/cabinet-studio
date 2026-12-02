@@ -286,7 +286,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #quick-size .qs-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0 6px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
 #quick-size.collapsed { width: auto; }
 #quick-size.collapsed .qs-body { display: none; }
-#quick-size .qs-row { display: grid; grid-template-columns: 44px 36px minmax(0,1fr) 36px; align-items: center; gap: 4px; margin-top: 4px; }
+#quick-size .qs-row { display: grid; grid-template-columns: 44px 36px minmax(0,1fr) 36px; align-items: center; gap: 4px; margin-top: 6px; }
+#quick-size .qs-range { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; accent-color: var(--accent, #3a3a3a); touch-action: pan-y; }
 #quick-size .qs-label { font-size: 11px; color: var(--text, #5a5a5a); opacity: .85; }
 #quick-size .qs-btn { min-height: 36px; border: 1px solid var(--line, #cfcfcf); border-radius: 9px; background: var(--surface-raised, #fff); color: var(--text-strong, #252525); font-size: 20px; font-weight: 700; line-height: 1; }
 #quick-size .qs-btn:active { background: var(--accent-soft, #ededed); }
@@ -324,7 +325,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #cut-guide button:focus-visible, #cut-guide input:focus-visible, #cut-guide summary:focus-visible { outline: 2px solid var(--accent, #3a3a3a); outline-offset: 2px; }
 
 /* ---- Material swatches ------------------------------------------------------------ */
-.mat-swatch { display: inline-block; flex: none; width: 22px; height: 22px; margin-right: 8px; vertical-align: middle; border: 1px solid var(--line-strong, #bbb); border-radius: 6px; }
+.mat-swatch { display: inline-block; flex: none; width: 30px; height: 30px; margin-right: 8px; vertical-align: middle; border: 1px solid var(--line-strong, #bbb); border-radius: 6px; }
 .materials-overview-row { display: flex; align-items: center; }
 .settings-stock-group > summary > span { display: flex; flex-wrap: wrap; align-items: center; }
 
@@ -342,9 +343,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) > .sidebar-shell { grid-row: 3; display: flex; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) > .tablet-nav { grid-row: 4; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) .project-tabs { display: none; }
-  #app[data-tablet-view="preview"]:not(.is-fullscreen) #quick-size { display: none; } /* settings below already hold the sizes */
   #app[data-tablet-view="preview"]:not(.is-fullscreen) .sidebar-header { display: none; }
-  #app.is-fullscreen #quick-size { display: block; }
+  #app.is-fullscreen #quick-size.collapsed .qs-body { display: block; }
 
   /* Smaller type to fit the phone. */
   body { font-size: 11px; }
