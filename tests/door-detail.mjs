@@ -36,7 +36,7 @@ const { readFileSync } = await import('node:fs');
 const { runInNewContext } = await import('node:vm');
 const source = readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
 const preview = source.slice(source.indexOf('function buildPanelPreviewSvg('), source.indexOf('\nfunction buildEdgeBandingLines('));
-const render = runInNewContext(`(${preview})`, {escapeHtml:s=>s,buildEdgeBandingLines:()=>''});
+const render = runInNewContext(`(${preview})`, {escapeHtml:s=>s,buildEdgeBandingLines:()=>'',formatLength:v=>String(v),unitLabel:()=>'mm'});
 for (const style of DOOR_DETAIL_STYLES) {
  const path = doorDetailPath(500,700,{detailStyle:style});
  const svg = render({name:'Door',cutWidth:500,cutHeight:700,detailPaths:path.length?[path]:[]});
