@@ -1,0 +1,5 @@
+{
+  "name": "Cabinet Studio",
+  "description": "Parametric cabinet design with 3D preview, panel drilling and DXF / ZIP manufacturing export.",
+  "requestFramePermissions": []
+}

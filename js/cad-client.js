@@ -1,6 +1,7 @@
-let worker, sequence = 0;
+let worker, sequence = 0, failedError = null;
 const pending = new Map();
 export function requestCad(type,panels,onProgress) {
+  if (failedError) return Promise.reject(new Error(failedError));
   if (!worker) {
     worker = new Worker(new URL('./cad-worker.js?v=20261103s',import.meta.url),{type:'module'});
     worker.onmessage = ({data}) => {
@@ -11,7 +12,8 @@ export function requestCad(type,panels,onProgress) {
       else task?.resolve(data.result);
     };
     worker.onerror = error => {
-      for (const task of pending.values()) task.reject(new Error(error.message || 'CAD modeller failed to load.'));
+      failedError = error.message || 'CAD modeller failed to load.';
+      for (const task of pending.values()) task.reject(new Error(failedError));
       pending.clear(); worker.terminate(); worker = null;
     };
   }

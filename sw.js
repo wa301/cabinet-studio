@@ -3,7 +3,7 @@
  * - Same-origin files: network first, cache fallback (always fresh when online).
  * - CDN libraries (three.js, fonts, icons) and large CAD/hardware files: cache first.
  */
-const VERSION = '29be1272f3';
+const VERSION = 'd10b029d46';
 const SHELL_CACHE = `cabinet-shell-${VERSION}`;
 const RUNTIME_CACHE = 'cabinet-runtime-v1';
 const PRECACHE = [
@@ -63,6 +63,7 @@ const PRECACHE = [
   './js/runner-preview.js',
   './js/step-writer.js',
   './js/tablet-ui.js',
+  './js/theme.js',
   './js/three-viewport.js',
   './js/units.js',
   './js/viewport-materials.js',

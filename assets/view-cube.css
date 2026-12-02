@@ -20,19 +20,25 @@
   transform-style: preserve-3d;
 }
 .view-cube-control button, .view-cube-control select {
-  border: 1px solid #8295ba;
-  background: #f5f8ff;
-  color: #17233a;
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.16));
+  background: var(--surface-raised, #242428);
+  color: var(--text, #f0eee9);
   font: 600 12px var(--font-body);
   cursor: pointer;
+  box-shadow: var(--shadow-raised, none);
 }
-.view-cube-control button:hover { background: #dfe8ff; }
+.view-cube-control button:hover {
+  background: var(--surface-raised-hover, #303036);
+  border-color: var(--accent, #d97c46);
+  color: var(--text-strong, #ffffff);
+}
 .view-cube-face {
   position: absolute;
   inset: 0;
   width: 64px;
   height: 64px;
   backface-visibility: hidden;
+  border-radius: 4px;
 }
 .view-cube-front { transform: rotateY(180deg) translateZ(32px); }
 .view-cube-back { transform: translateZ(32px); }
@@ -42,6 +48,8 @@
 .view-cube-bottom { transform: rotateX(-90deg) translateZ(32px); }
 .view-cube-control select {
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   border-radius: 8px;
+  background: var(--input-bg, #161619);
+  box-shadow: var(--shadow-inset, none);
 }

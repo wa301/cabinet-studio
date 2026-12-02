@@ -20,6 +20,8 @@ export class CabinetViewport {
     this._renderRequested = false;
     this._isDisposed = false;
     this._lastHoverMesh = null;
+    this.theme = 'dark';
+    this._cadUnavailable = false;
     this._initScene();
     this._setupPicker();
     this._setupViewCube();
@@ -27,7 +29,7 @@ export class CabinetViewport {
 
   _initScene() {
     const { container } = this;
-    this.fogColor = 0xffffff;
+    this.fogColor = this.theme === 'light' ? 0xf5f4f0 : 0x141416;
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -59,19 +61,15 @@ export class CabinetViewport {
     dirLight.shadow.mapSize.height = 1024;
     this.scene.add(dirLight);
 
-    const fillLight = new THREE.DirectionalLight(0xfafafa, 0.34);
+    const fillLight = new THREE.DirectionalLight(0xfafafa, 0.36);
     fillLight.position.set(-800, 1000, -1000);
     this.scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.14);
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.16);
     rimLight.position.set(0, -500, 1500);
     this.scene.add(rimLight);
 
-    const gridHelper = new THREE.GridHelper(3000, 30, 0xdcdcdc, 0xf0f0f0);
-    gridHelper.position.y = -0.5;
-    gridHelper.material.opacity = 0.48;
-    gridHelper.material.transparent = true;
-    this.scene.add(gridHelper);
+    this._buildGrid();
 
     this.scene.add(this.panelGroup);
 
@@ -80,6 +78,37 @@ export class CabinetViewport {
     this._resizeObserver = new ResizeObserver(() => this._onResize());
     this._resizeObserver.observe(container);
 
+    this._requestRender();
+  }
+
+  _buildGrid() {
+    if (this.gridHelper) {
+      this.scene.remove(this.gridHelper);
+      this.gridHelper.geometry?.dispose();
+      this.gridHelper.material?.dispose();
+    }
+    const isLight = this.theme === 'light';
+    const gridHelper = new THREE.GridHelper(
+      3000,
+      30,
+      isLight ? 0xd0cec8 : 0x383840,
+      isLight ? 0xe6e4de : 0x222227,
+    );
+    gridHelper.position.y = -0.5;
+    gridHelper.material.opacity = isLight ? 0.55 : 0.65;
+    gridHelper.material.transparent = true;
+    this.gridHelper = gridHelper;
+    this.scene.add(gridHelper);
+  }
+
+  setTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    if (this.theme === next && this.gridHelper) return;
+    this.theme = next;
+    this.fogColor = next === 'light' ? 0xf5f4f0 : 0x141416;
+    this.renderer?.setClearColor(this.fogColor);
+    if (this.scene?.fog) this.scene.fog.color.setHex(this.fogColor);
+    this._buildGrid();
     this._requestRender();
   }
 
@@ -159,8 +188,14 @@ export class CabinetViewport {
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const meshes = this.interactiveMeshes.map(e => e.mesh);
-    const intersects = this.raycaster.intersectObjects(meshes, false);
-    return intersects.length > 0 ? intersects[0].object : null;
+    const intersects = this.raycaster.intersectObjects(meshes, true);
+    if (!intersects.length) return null;
+    const hit = intersects.find(item => !item.object.userData?.isPanelEdgeHelper && !(item.object instanceof THREE.Line));
+    if (!hit) return null;
+    const meshSet = new Set(meshes);
+    let obj = hit.object;
+    while (obj && !meshSet.has(obj)) obj = obj.parent;
+    return obj || null;
   }
 
   _onPointerMove(event) {
@@ -177,18 +212,22 @@ export class CabinetViewport {
     if (hit) {
       const entry = this.interactiveMeshes.find(e => e.mesh === hit);
       if (entry) {
-        this.onPanelSelect?.(entry.panel);
-        this._toggleAnim(entry.panel);
+        const animated = this._toggleAnim(entry.panel);
+        this.onPanelSelect?.(entry.panel, { animateOnly: Boolean(animated) });
       }
     }
   }
 
   _toggleAnim(panel) {
-    if (this.exploded) return;
-    const state = this.animStates.get(panel.id);
-    if (!state) return;
+    if (this.exploded || !panel) return false;
+    const animId = this.animStates.has(panel.id)
+      ? panel.id
+      : panel.id?.match(/^(drawer-\d+)(?:-|$)/)?.[1];
+    const state = animId ? this.animStates.get(animId) : null;
+    if (!state) return false;
     state.target = state.target === 0 ? state.max : 0;
     this._requestRender();
+    return true;
   }
 
   _disposeNode(node) {
@@ -321,6 +360,10 @@ export class CabinetViewport {
   }
 
   async _loadMachinedGeometry(panels,revision) {
+    if (this._cadUnavailable) {
+      this._setCadStatus(this._hardwareUnavailable ? 'Some hardware models unavailable.' : 'Ready');
+      return;
+    }
     this._setCadStatus('Building detailed model…', true);
     try {
       const models = await requestCad('mesh',panels, progress => {
@@ -348,6 +391,13 @@ export class CabinetViewport {
       if (this._pendingHardware > 0) this._setCadStatus('Loading hardware…', true);
       this._requestRender();
     } catch (error) {
+      if (error?.message && /wasm|fetch|404|failed to load|network|instantiate|compile/i.test(error.message)) {
+        this._cadUnavailable = true;
+        if (revision === this._cadRevision) {
+          this._setCadStatus(this._hardwareUnavailable ? 'Some hardware models unavailable.' : 'Ready');
+        }
+        return;
+      }
       if (revision === this._cadRevision) this._setCadStatus(`Detailed geometry unavailable: ${error.message}`);
     }
   }

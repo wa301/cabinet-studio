@@ -145,13 +145,17 @@ function baseColorForKind(kind, fallback) {
   }
 }
 
-function createTextureForPanel(panel) {
+const canvasCache = new Map();
+const textureCache = new Map();
+
+function getCachedCanvas(kind, label, variant) {
+  const key = `${kind}:${variant}`;
+  if (canvasCache.has(key)) return canvasCache.get(key);
+
   const size = 256;
   const canvas = createCanvas(size);
   const ctx = canvas.getContext('2d');
-  const label = panel.materialLabel || panel.name || 'panel';
-  const rand = mulberry32(hashString(`${label}:${panel.id || panel.type}`));
-  const kind = classifyMaterial(label);
+  const rand = mulberry32(hashString(`${label}:${kind}:${variant}`));
 
   switch (kind) {
     case 'white-melamine':
@@ -217,17 +221,33 @@ function createTextureForPanel(panel) {
       break;
   }
 
+  canvasCache.set(key, canvas);
+  return canvas;
+}
+
+function createTextureForPanel(panel) {
+  const label = panel.materialLabel || panel.name || 'panel';
+  const kind = classifyMaterial(label);
+  const grainDir = defaultGrainDirection(panel);
+  const rx = Math.round(Math.max(1, (panel.cutWidth || panel.sizeX || 300) / 500) * 4) / 4;
+  const ry = Math.round(Math.max(1, (panel.cutHeight || panel.sizeY || 300) / 500) * 4) / 4;
+  const variant = (kind === 'oak' || kind === 'ply' || kind === 'wood-default')
+    ? (hashString(panel.id || panel.type || '') & 1)
+    : 0;
+  const cacheKey = `${kind}:${variant}:${grainDir}:${rx}:${ry}`;
+  if (textureCache.has(cacheKey)) return textureCache.get(cacheKey);
+
+  const canvas = getCachedCanvas(kind, label, variant);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.center.set(0.5, 0.5);
-  texture.rotation = defaultGrainDirection(panel) === 'vertical' ? Math.PI / 2 : 0;
-  texture.repeat.set(
-    Math.max(1, (panel.cutWidth || panel.sizeX || 300) / 500),
-    Math.max(1, (panel.cutHeight || panel.sizeY || 300) / 500),
-  );
+  texture.rotation = grainDir === 'vertical' ? Math.PI / 2 : 0;
+  texture.repeat.set(rx, ry);
   texture.needsUpdate = true;
+  texture.userData = { ...(texture.userData || {}), sharedCached: true };
+  textureCache.set(cacheKey, texture);
   return texture;
 }
 
@@ -235,12 +255,7 @@ export function createPanelMaterial(panel) {
   const texture = createTextureForPanel(panel);
   const kind = classifyMaterial(panel.materialLabel);
   const base = baseColorForKind(kind, panel.color || 0xd8c29f);
-  const mixTarget = (
-    kind === 'white-melamine' ||
-    kind === 'white-hardboard' ||
-    kind === 'painted-mdf' ||
-    kind === 'gloss'
-  ) ? 0xffffff : 0xffffff;
+  const mixTarget = 0xffffff;
   const mixAmount = (
     kind === 'white-melamine' ||
     kind === 'white-hardboard' ||
@@ -263,8 +278,9 @@ export function disposePanelMaterial(material) {
     return;
   }
   if (!material) return;
-  if (material.userData?.generatedTexture) {
-    material.userData.generatedTexture.dispose();
+  const tex = material.userData?.generatedTexture;
+  if (tex && !tex.userData?.sharedCached) {
+    tex.dispose();
   }
   material.dispose();
 }

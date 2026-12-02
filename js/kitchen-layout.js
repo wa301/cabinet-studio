@@ -36,6 +36,10 @@ function init() {
     onMove: handleMoveInstance,
     onRotate: handleRotateInstance,
   });
+  viewport.setTheme(document.documentElement.dataset.theme || 'dark');
+  window.addEventListener('cabinet-theme', (event) => {
+    viewport?.setTheme(event.detail?.theme || 'dark');
+  });
 
   bindTopbarActions();
   bindRoomInputs();
@@ -71,7 +75,7 @@ function bindTopbarActions() {
           persistSeedProject();
           render();
         } catch (error) {
-          window.alert(`Invalid project JSON: ${error.message}`);
+          window.cabinetStudioToast ? window.cabinetStudioToast(`Invalid project JSON: ${error.message}`) : alert(`Invalid project JSON: ${error.message}`);
         }
       };
       reader.readAsText(file);
@@ -303,8 +307,9 @@ class KitchenLayoutViewport {
   constructor(container, callbacks) {
     this.container = container;
     this.callbacks = callbacks;
+    this.theme = document.documentElement?.dataset?.theme === 'light' ? 'light' : 'dark';
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xfafafa);
+    this.scene.background = new THREE.Color(this.theme === 'light' ? 0xf5f4f0 : 0x141416);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(this.renderer.domElement);
@@ -345,6 +350,15 @@ class KitchenLayoutViewport {
     this._onResize();
   }
 
+  setTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    if (this.theme === next) return;
+    this.theme = next;
+    this.scene.background = new THREE.Color(next === 'light' ? 0xf5f4f0 : 0x141416);
+    if (this.project) this._rebuildRoom();
+    this.requestRender();
+  }
+
   _bindEvents() {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointerdown', (event) => this.onPointerDown(event));
@@ -378,18 +392,19 @@ class KitchenLayoutViewport {
   _rebuildRoom() {
     disposeChildren(this.roomGroup);
     const room = this.project.layout.room;
+    const isLight = this.theme === 'light';
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(room.width, room.depth),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 })
+      new THREE.MeshStandardMaterial({ color: isLight ? 0xffffff : 0x1b1b1e, transparent: true, opacity: 0.95 })
     );
     floor.rotation.x = -Math.PI / 2;
     this.roomGroup.add(floor);
 
     const wallMaterial = new THREE.MeshStandardMaterial({
-      color: 0xeeeeee,
+      color: isLight ? 0xeeeeee : 0x26262b,
       transparent: true,
-      opacity: 0.38,
+      opacity: isLight ? 0.38 : 0.48,
       side: THREE.DoubleSide,
     });
 
@@ -402,15 +417,20 @@ class KitchenLayoutViewport {
     sideWall.position.set(-room.width / 2, room.height / 2, 0);
     this.roomGroup.add(sideWall);
 
-    const grid = new THREE.GridHelper(Math.max(room.width, room.depth), Math.max(10, Math.round(Math.max(room.width, room.depth) / 200)), 0xdddddd, 0xeeeeee);
+    const grid = new THREE.GridHelper(
+      Math.max(room.width, room.depth),
+      Math.max(10, Math.round(Math.max(room.width, room.depth) / 200)),
+      isLight ? 0xd8d6d0 : 0x3b3b44,
+      isLight ? 0xebe9e4 : 0x25252b
+    );
     grid.position.y = 1;
-    grid.material.opacity = 0.58;
+    grid.material.opacity = isLight ? 0.58 : 0.72;
     grid.material.transparent = true;
     this.roomGroup.add(grid);
 
     const outline = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(room.width, room.height, room.depth)),
-      new THREE.LineBasicMaterial({ color: 0xcccccc })
+      new THREE.LineBasicMaterial({ color: isLight ? 0xc8c6c0 : 0x45454f })
     );
     outline.position.y = room.height / 2;
     this.roomGroup.add(outline);

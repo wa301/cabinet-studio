@@ -32,6 +32,8 @@ let reviewReturnFocus = null;
 let reviewPanelId = null;
 let projectTabMenuCabinetId = null;
 let renamingCabinetId = null;
+let nestingDirty = false;
+let lastSeedJson = null;
 const LAYOUT_SEED_KEY = 'cabinet-studio-layout-seed';
 
 function init() {
@@ -40,13 +42,17 @@ function init() {
   const viewportContainer = document.getElementById('viewport-container');
 
   viewport = new CabinetViewport(viewportContainer, selectPanelPreview);
+  viewport.setTheme(document.documentElement.dataset.theme || 'dark');
+  window.addEventListener('cabinet-theme', (event) => {
+    viewport?.setTheme(event.detail?.theme || 'dark');
+  });
   initResultsTabs();
   document.getElementById('export-step-btn').addEventListener('click', async event => {
     if (!currentPanels.length) return;
     const button = event.currentTarget;
     button.disabled = true; button.textContent = 'Preparing STEP…';
     try { await downloadCabinetStep(currentPanels, getActiveCabinet(currentProject).name); }
-    catch (error) { alert(`STEP export failed: ${error.message}`); }
+    catch (error) { window.cabinetStudioToast ? window.cabinetStudioToast(`STEP export failed: ${error.message}`) : alert(`STEP export failed: ${error.message}`); }
     finally { button.disabled = false; button.textContent = 'Export STEP'; }
   });
   initSheetModal();
@@ -86,14 +92,9 @@ function init() {
   });
 
   document.getElementById('open-layout-btn')?.addEventListener('click', () => {
-    if (currentProject) {
-      try {
-        window.localStorage.setItem(LAYOUT_SEED_KEY, JSON.stringify(normalizeProject(currentProject)));
-      } catch {
-        // Ignore local storage failures and still open the layout view.
-      }
-    }
-    window.open('kitchen-layout.html', '_blank', 'noopener');
+    persistLayoutSeedProject();
+    const opened = window.open('kitchen-layout.html', '_blank', 'noopener');
+    if (!opened) window.location.href = 'kitchen-layout.html';
   });
 
   document.getElementById('export-zip-btn').addEventListener('click', () => {
@@ -102,7 +103,7 @@ function init() {
         panels: currentProjectPanels,
         config: currentConfig,
         project: currentProject,
-        nestingPlan: currentNestingPlan,
+        nestingPlan: ensureNestingPlan(),
       });
     }
   });
@@ -149,22 +150,47 @@ function loadProject(project) {
   currentProject = normalizeProject(project);
   const activeCabinet = getActiveCabinet(currentProject);
   renamingCabinetId = null;
+  form.setExtraMaterialSets(currentProject.cabinets.map((c) => c.config.materials));
   renderProjectTabs();
   form.importConfig(activeCabinet.config);
   persistLayoutSeedProject();
+}
+
+function isNestingVisible() {
+  const nestingView = document.getElementById('nesting-view');
+  return Boolean(nestingView && !nestingView.classList.contains('hidden'));
+}
+
+function ensureNestingPlan() {
+  if (!currentProject) return null;
+  if (nestingDirty || !currentNestingPlan) {
+    const activeCabinet = getActiveCabinet(currentProject);
+    currentNestingPlan = buildNestingPlan(currentProjectPanels, activeCabinet.config.nesting);
+    nestingDirty = false;
+    if (isNestingVisible()) {
+      updateNestingView(currentNestingPlan);
+    }
+  }
+  return currentNestingPlan;
 }
 
 function refreshDerivedState() {
   if (!currentProject) return;
   const activeCabinet = getActiveCabinet(currentProject);
   currentConfig = activeCabinet.config;
+  form.setExtraMaterialSets(currentProject.cabinets.map((c) => c.config.materials));
   currentPanels = computePanels(activeCabinet.config);
   currentProjectPanels = buildProjectPanels(currentProject);
-  currentNestingPlan = buildNestingPlan(currentProjectPanels, activeCabinet.config.nesting);
 
   renderProjectTabs();
   updatePanelList(currentPanels);
-  updateNestingView(currentNestingPlan);
+  if (isNestingVisible()) {
+    currentNestingPlan = buildNestingPlan(currentProjectPanels, activeCabinet.config.nesting);
+    nestingDirty = false;
+    updateNestingView(currentNestingPlan);
+  } else {
+    nestingDirty = true;
+  }
   viewport.update(currentPanels, activeCabinet.id);
   persistLayoutSeedProject();
 }
@@ -173,6 +199,7 @@ function readLayoutSeedProject() {
   try {
     const seed = window.localStorage.getItem(LAYOUT_SEED_KEY);
     if (!seed) return null;
+    lastSeedJson = seed;
     return normalizeProject(JSON.parse(seed));
   } catch {
     return null;
@@ -182,17 +209,23 @@ function readLayoutSeedProject() {
 function persistLayoutSeedProject() {
   if (!currentProject) return;
   try {
-    window.localStorage.setItem(LAYOUT_SEED_KEY, JSON.stringify(normalizeProject(currentProject)));
+    const serialized = JSON.stringify(normalizeProject(currentProject));
+    if (serialized === lastSeedJson) return;
+    lastSeedJson = serialized;
+    window.localStorage.setItem(LAYOUT_SEED_KEY, serialized);
   } catch {
     // Ignore local storage failures.
   }
 }
 
 function syncProjectFromLayoutSeed() {
-  const seededProject = readLayoutSeedProject();
-  if (!seededProject) return;
-  if (!currentProject || JSON.stringify(seededProject) !== JSON.stringify(normalizeProject(currentProject))) {
-    loadProject(seededProject);
+  try {
+    const raw = window.localStorage.getItem(LAYOUT_SEED_KEY);
+    if (!raw || raw === lastSeedJson) return;
+    lastSeedJson = raw;
+    loadProject(normalizeProject(JSON.parse(raw)));
+  } catch {
+    // Ignore invalid storage payloads.
   }
 }
 
@@ -438,6 +471,7 @@ function initResultsTabs() {
     nestingTab.classList.toggle('active', !showParts);
     partsView.classList.toggle('hidden', !showParts);
     nestingView.classList.toggle('hidden', showParts);
+    if (!showParts) ensureNestingPlan();
   };
 
   partsTab.addEventListener('click', () => activate('parts'));
@@ -446,6 +480,7 @@ function initResultsTabs() {
 }
 
 function selectPanelPreview(panel) {
+  const animateOnly = arguments[1]?.animateOnly === true;
   const rows = document.querySelectorAll('#panel-list .panel-info-row');
   let selectedRow = null;
   for (const row of rows) {
@@ -453,7 +488,7 @@ function selectPanelPreview(panel) {
     row.classList.toggle('selected', selected);
     if (selected) selectedRow = row;
   }
-  if (!selectedRow) return;
+  if (!selectedRow || animateOnly) return;
   document.getElementById('tablet-parts-button')?.click();
   document.getElementById('results-parts-tab').click();
   selectedRow.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });

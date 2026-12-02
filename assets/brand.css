@@ -1,47 +1,39 @@
-/* Brand layer: warm workshop palette taken from the logo (ink, oak, cream),
-   Myanmar typography, language toggle and the first-launch welcome scene.
-   Loaded after ui-theme.css and before mobile.css. */
+/* Brand layer: warm workshop accents, Myanmar typography, language toggle,
+   and first-launch welcome scene. Loaded after ui-theme.css and before mobile.css. */
 
-/* ---- Design tokens ---------------------------------------------------------- */
 :root {
-  --brand-ink: #1f2328;        /* logo charcoal: primary actions, headings */
+  --brand-ink: #1f2328;
   --brand-ink-hover: #343a42;
-  --brand-oak: #d6b073;        /* logo oak: decoration only (contrast < 3:1 on white) */
-  --brand-oak-deep: #8a5e12;   /* text-safe oak: 5.6:1 on white */
-  --brand-cream: #f8f5ee;      /* logo cream: app background */
-  --brand-cream-deep: #efe8da;
-  --brand-line: #e4ddcf;
+  --brand-oak: #d97c46;
+  --brand-oak-deep: #b55726;
   --brand-radius: 12px;
   --brand-radius-sm: 8px;
   --font-my: "Noto Sans Myanmar", "Myanmar Text", "Padauk", "Pyidaungsu", sans-serif;
 }
 
-/* ---- Surfaces --------------------------------------------------------------- */
-html, body { background: var(--brand-cream); }
-.topbar { border: 1px solid var(--brand-line); }
-.sidebar-shell, #viewport-panel, #panel-info, .panel-shell { border-color: var(--brand-line); }
-.settings-tabs, .mode-grid, .tab-bar, .nesting-setup-tabs, .tablet-nav { background: var(--brand-cream-deep); }
-
-/* Selected tabs get an oak rule along the bottom edge. */
-.settings-tabs button[aria-selected="true"], .tab.active, .mode-card.active,
-.nesting-setup-tabs button[aria-selected="true"], .tablet-nav button[aria-pressed="true"] {
-  border-color: var(--brand-line);
-  border-bottom: 3px solid var(--brand-oak);
-  color: var(--brand-ink);
+/* Subtle tactile accent edge on active tabs */
+.settings-tabs button[aria-selected="true"],
+.tab.active,
+.mode-card.active,
+.nesting-setup-tabs button[aria-selected="true"],
+.tablet-nav button[aria-pressed="true"] {
+  border-color: rgba(255, 200, 165, 0.36);
 }
 
-.topbar-btn-primary, .topbar-btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
-.topbar-btn-primary:hover { background: var(--brand-ink-hover); }
-.topbar-btn:hover { border-color: var(--brand-oak-deep); }
-.company-name { color: var(--brand-oak-deep); }
+.company-name {
+  color: var(--accent-text);
+}
 
-/* Language toggle: always visible, set in the language it switches to. */
-.lang-toggle { font-weight: 600; }
-.lang-toggle i { color: var(--brand-oak-deep); }
-.lang-toggle [data-lang-label] { font-family: var(--font-my), var(--font-body, sans-serif); }
+/* Language toggle inside Menu */
+.lang-toggle {
+  font-weight: 600;
+}
+
+.lang-toggle [data-lang-label] {
+  font-family: var(--font-my), var(--font-body, sans-serif);
+}
 
 /* ---- Myanmar typography ------------------------------------------------------- */
-/* Myanmar script needs a dedicated face and extra line height for stacked marks. */
 html.lang-my body,
 html.lang-my button,
 html.lang-my select,
@@ -49,25 +41,45 @@ html.lang-my input,
 html.lang-my .topbar-btn {
   font-family: var(--font-body, "Manrope"), var(--font-my);
 }
-html.lang-my body { line-height: 1.6; }
-html.lang-my h1, html.lang-my h2, html.lang-my h3, html.lang-my .product-name {
+
+html.lang-my body {
+  line-height: 1.6;
+}
+
+html.lang-my h1,
+html.lang-my h2,
+html.lang-my h3,
+html.lang-my .product-name {
   font-family: var(--font-heading, "Outfit"), var(--font-my);
   line-height: 1.5;
   letter-spacing: 0;
 }
-html.lang-my .topbar-btn, html.lang-my .settings-tabs button, html.lang-my .tab,
-html.lang-my .mode-card, html.lang-my .tablet-nav button, html.lang-my .nesting-setup-tabs button {
+
+html.lang-my .topbar-btn,
+html.lang-my .settings-tabs button,
+html.lang-my .tab,
+html.lang-my .mode-card,
+html.lang-my .tablet-nav button,
+html.lang-my .nesting-setup-tabs button {
   font-size: 13px;
   line-height: 1.35;
   text-transform: none;
   letter-spacing: 0;
 }
-html.lang-my label, html.lang-my .field-label { line-height: 1.5; }
 
-/* CSS-generated hints are out of reach of the DOM translator. */
-html.lang-my #viewport-container::after { content: "တံခါးနှင့် အံဆွဲများကို နှိပ်ပြီး ဖွင့်ပိတ် ကြည့်ပါ"; }
+html.lang-my label,
+html.lang-my .field-label {
+  line-height: 1.5;
+}
+
+html.lang-my #viewport-container::after {
+  content: "တံခါးနှင့် အံဆွဲများကို နှိပ်ပြီး ဖွင့်ပိတ် ကြည့်ပါ";
+}
+
 @media (max-width: 600px) {
-  html.lang-my #viewport-container::after { content: "တံခါး၊ အံဆွဲကို နှိပ်၍ ဖွင့်ပါ"; }
+  html.lang-my #viewport-container::after {
+    content: "တံခါး၊ အံဆွဲကို နှိပ်၍ ဖွင့်ပါ";
+  }
 }
 
 /* ---- Welcome scene (first launch) ------------------------------------------------ */
@@ -80,110 +92,228 @@ html.lang-my #viewport-container::after { content: "တံခါးနှင့�
   overflow: hidden;
   padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   color: #fff;
-  background: var(--brand-ink);
+  background: #141416;
   perspective: 900px;
   transition: opacity 0.45s ease, transform 0.45s ease;
 }
-.welcome.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
-.welcome .layer { position: absolute; inset: 0; pointer-events: none; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
 
-/* depth-0: workshop dusk gradient */
+.welcome.leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.welcome .layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(.2,.7,.2,1);
+}
+
 .welcome .depth-0 {
   background:
-    radial-gradient(120% 80% at 50% 110%, #3b2f1f 0%, transparent 60%),
-    linear-gradient(160deg, #262b31 0%, #1f2328 55%, #17191c 100%);
-  filter: blur(0);
+    radial-gradient(120% 80% at 50% 110%, #3b2618 0%, transparent 60%),
+    linear-gradient(160deg, #1f1f24 0%, #141416 55%, #0e0e10 100%);
 }
-/* depth-1: warm glow behind the logo */
+
 .welcome .depth-1::before {
   content: "";
   position: absolute;
-  left: 50%; top: 42%;
-  width: min(90vw, 620px); aspect-ratio: 1;
+  left: 50%;
+  top: 42%;
+  width: min(90vw, 620px);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(214,176,115,0.35) 0%, rgba(214,176,115,0) 65%);
+  background: radial-gradient(circle, rgba(217, 124, 70, 0.28) 0%, rgba(217, 124, 70, 0) 65%);
   filter: blur(8px);
   animation: welcome-breathe 9s ease-in-out infinite;
 }
-/* depth-2: cabinet panels drifting like offcuts in the air */
+
 .welcome .panel {
   position: absolute;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #e3c48f, #b98d4c);
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18), 0 18px 30px rgba(0,0,0,0.35);
+  border-radius: 4px;
+  background: linear-gradient(135deg, #d98c58, #9c5228);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16), 0 18px 30px rgba(0, 0, 0, 0.42);
   opacity: 0.9;
   animation: welcome-float var(--dur, 10s) ease-in-out infinite;
   animation-delay: var(--delay, 0s);
 }
-.welcome .panel::after { /* drilled hole row */
+
+.welcome .panel::after {
   content: "";
-  position: absolute; left: 10%; right: 10%; top: 12%;
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 12%;
   height: 4px;
-  background: radial-gradient(circle, rgba(31,35,40,0.6) 1.5px, transparent 2px) 0 0 / 12px 4px repeat-x;
+  background: radial-gradient(circle, rgba(20, 20, 22, 0.65) 1.5px, transparent 2px) 0 0 / 12px 4px repeat-x;
 }
-.welcome .p1 { width: 16vmin; height: 26vmin; left: 9%;  top: 14%; --dur: 11s; --r: -12deg; }
-.welcome .p2 { width: 22vmin; height: 9vmin;  right: 8%; top: 18%; --dur: 9s;  --r: 9deg; --delay: -3s; }
+
+.welcome .p1 { width: 16vmin; height: 26vmin; left: 9%; top: 14%; --dur: 11s; --r: -12deg; }
+.welcome .p2 { width: 22vmin; height: 9vmin; right: 8%; top: 18%; --dur: 9s; --r: 9deg; --delay: -3s; }
 .welcome .p3 { width: 11vmin; height: 18vmin; left: 14%; bottom: 13%; --dur: 13s; --r: 16deg; --delay: -6s; }
 .welcome .p4 { width: 19vmin; height: 12vmin; right: 12%; bottom: 16%; --dur: 10s; --r: -7deg; --delay: -2s; }
 
-/* depth-3: the logo, the hero of the scene */
-.welcome-card { position: relative; z-index: 2; display: grid; justify-items: center; gap: 18px; max-width: 460px; text-align: center; }
+.welcome-card {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 460px;
+  text-align: center;
+}
+
 .welcome-logo {
   width: clamp(96px, 26vmin, 150px);
   height: auto;
   border-radius: 24px;
-  box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.52);
   animation: welcome-drop 0.9s cubic-bezier(.2,1.4,.4,1) both, welcome-float 8s ease-in-out 0.9s infinite;
   --r: 0deg;
 }
-/* depth-4: text, masked line reveal */
-.welcome-title { margin: 6px 0 0; font: 700 clamp(26px, 6vw, 38px)/1.25 var(--font-heading, "Outfit"), var(--font-my); letter-spacing: -0.01em; }
-.welcome-title span, .welcome-sub span { display: block; overflow: hidden; }
-.welcome-title span > b, .welcome-sub span > b { display: block; font-weight: inherit; animation: welcome-rise 0.8s cubic-bezier(.2,.8,.2,1) both; }
-.welcome-title span:nth-child(2) > b { animation-delay: 0.12s; color: var(--brand-oak); font-family: var(--font-my); font-size: 0.82em; line-height: 1.6; }
-.welcome-sub { margin: 0; color: #d9d4ca; font: 500 15px/1.6 var(--font-body, sans-serif), var(--font-my); }
-.welcome-sub span:nth-child(1) > b { animation-delay: 0.25s; font-family: var(--font-my); }
-.welcome-sub span:nth-child(2) > b { animation-delay: 0.35s; }
-.welcome-choose { margin: 8px 0 0; color: #bdb6a8; font: 600 12px/1.6 var(--font-body, sans-serif), var(--font-my); letter-spacing: 0.04em; animation: welcome-fade 0.6s 0.5s both; }
-.welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 380px); animation: welcome-fade 0.6s 0.6s both; }
+
+.welcome-title {
+  margin: 6px 0 0;
+  font: 700 clamp(26px, 6vw, 38px)/1.25 var(--font-heading, "Outfit"), var(--font-my);
+  letter-spacing: -0.01em;
+}
+
+.welcome-title span,
+.welcome-sub span {
+  display: block;
+  overflow: hidden;
+}
+
+.welcome-title span > b,
+.welcome-sub span > b {
+  display: block;
+  font-weight: inherit;
+  animation: welcome-rise 0.8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.welcome-title span:nth-child(2) > b {
+  animation-delay: 0.12s;
+  color: #eb9a68;
+  font-family: var(--font-my);
+  font-size: 0.82em;
+  line-height: 1.6;
+}
+
+.welcome-sub {
+  margin: 0;
+  color: #d6d1c8;
+  font: 500 15px/1.6 var(--font-body, sans-serif), var(--font-my);
+}
+
+.welcome-sub span:nth-child(1) > b {
+  animation-delay: 0.25s;
+  font-family: var(--font-my);
+}
+
+.welcome-sub span:nth-child(2) > b {
+  animation-delay: 0.35s;
+}
+
+.welcome-choose {
+  margin: 8px 0 0;
+  color: #bcb6aa;
+  font: 600 12px/1.6 var(--font-body, sans-serif), var(--font-my);
+  letter-spacing: 0.04em;
+  animation: welcome-fade 0.6s 0.5s both;
+}
+
+.welcome-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 380px);
+  animation: welcome-fade 0.6s 0.6s both;
+}
+
 .welcome-actions button {
   min-height: 56px;
-  border: 1px solid rgba(255,255,255,0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--brand-radius);
-  background: rgba(255,255,255,0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
   color: #fff;
   font: 600 17px/1.3 var(--font-body, sans-serif), var(--font-my);
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
-.welcome-actions button[lang="my"] { font-family: var(--font-my); }
-.welcome-actions button:hover { background: rgba(214,176,115,0.18); border-color: var(--brand-oak); transform: translateY(-2px); }
-.welcome-actions button:focus-visible { outline: 3px solid var(--brand-oak); outline-offset: 3px; }
-.welcome-actions small { display: block; margin-top: 2px; color: #bdb6a8; font-size: 12px; font-weight: 500; }
-.welcome-note { margin: 4px 0 0; color: #a9a294; font: 500 12px/1.6 var(--font-body, sans-serif), var(--font-my); animation: welcome-fade 0.6s 0.7s both; }
 
-/* depth-5: sawdust sparkles in the foreground */
+.welcome-actions button[lang="my"] {
+  font-family: var(--font-my);
+}
+
+.welcome-actions button:hover {
+  background: rgba(217, 124, 70, 0.22);
+  border-color: #d97c46;
+  transform: translateY(-2px);
+}
+
+.welcome-actions button:focus-visible {
+  outline: 3px solid #d97c46;
+  outline-offset: 3px;
+}
+
+.welcome-actions small {
+  display: block;
+  margin-top: 2px;
+  color: #bcb6aa;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.welcome-note {
+  margin: 4px 0 0;
+  color: #a49e92;
+  font: 500 12px/1.6 var(--font-body, sans-serif), var(--font-my);
+  animation: welcome-fade 0.6s 0.7s both;
+}
+
 .welcome .depth-5 i {
   position: absolute;
-  width: 4px; height: 4px; border-radius: 50%;
-  background: var(--brand-oak);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #eb9a68;
   opacity: 0;
   animation: welcome-dust var(--dur, 7s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
 
-@keyframes welcome-float { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 3deg)); } }
-@keyframes welcome-breathe { 0%,100% { opacity: 0.75; transform: translate(-50%,-50%) scale(1); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); } }
-@keyframes welcome-drop { from { opacity: 0; transform: translateY(-40px) scale(0.85); } to { opacity: 1; transform: none; } }
-@keyframes welcome-rise { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes welcome-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes welcome-dust { 0% { opacity: 0; transform: translateY(20px); } 15% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-120px) translateX(20px); } }
+@keyframes welcome-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 3deg)); }
+}
+@keyframes welcome-breathe {
+  0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+@keyframes welcome-drop {
+  from { opacity: 0; transform: translateY(-40px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-rise {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+@keyframes welcome-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-dust {
+  0% { opacity: 0; transform: translateY(20px); }
+  15% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-120px) translateX(20px); }
+}
 
-/* Touch devices: fewer moving parts. */
 @media (pointer: coarse) {
   .welcome .p3, .welcome .p4 { display: none; }
   .welcome .depth-5 i:nth-child(n+5) { display: none; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .welcome *, .welcome *::before, .welcome *::after, .welcome {
     animation-duration: 0.01ms !important;
@@ -193,8 +323,14 @@ html.lang-my #viewport-container::after { content: "တံခါးနှင့�
   .welcome .depth-5 { display: none; }
 }
 
-/* Phones: Myanmar labels are taller than Latin ones; let the action bar wrap instead of clipping. */
+/* Phones: Myanmar labels stay single-row in 3-button header */
 @media (max-width: 600px) {
-  html.lang-my .topbar-actions { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html.lang-my .topbar-btn, html.lang-my .topbar-btn-primary { min-height: 48px; font-size: 12px; overflow-wrap: anywhere; }
+  html.lang-my .topbar-actions {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  html.lang-my .topbar-btn,
+  html.lang-my .topbar-btn-primary {
+    min-height: 44px;
+    font-size: 12px;
+  }
 }

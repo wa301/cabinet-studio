@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f6f6">
+  <meta name="theme-color" content="#141416">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('cabinet-studio-theme')||'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -581,11 +582,12 @@
       #app button, #app select { min-height: 44px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/ui-theme.css?v=20261103ae">
-  <link rel="stylesheet" href="assets/brand.css?v=20261202a">
-  <link rel="stylesheet" href="assets/mobile.css?v=20261202a">
-  <script src="js/i18n-my.js?v=20261201a"></script>
+  <link rel="stylesheet" href="assets/ui-theme.css?v=20261202e">
+  <link rel="stylesheet" href="assets/brand.css?v=20261202e">
+  <link rel="stylesheet" href="assets/mobile.css?v=20261202e">
+  <script src="js/i18n-my.js?v=20261202e"></script>
   <script src="js/i18n.js?v=20261201a"></script>
+  <script src="js/theme.js?v=20261202d"></script>
   <script src="js/pwa.js?v=20261201a" defer></script>
   <script src="js/welcome.js?v=20261201a" defer></script>
 </head>
@@ -602,23 +604,37 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="topbar-btn lang-toggle" type="button" data-lang-toggle data-i18n-skip>
-          <i class="fa-solid fa-language" aria-hidden="true"></i>
-          <span data-lang-label>မြန်မာ</span>
+        <button class="topbar-btn" type="button" id="theme-toggle-btn" data-theme-toggle aria-label="Switch theme">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span data-theme-label>Light</span>
         </button>
-        <button class="topbar-btn" type="button" id="layout-import-btn">
-          <i class="fa-solid fa-file-import" aria-hidden="true"></i>
-          <span>Import Project</span>
-        </button>
-        <button class="topbar-btn" type="button" id="layout-save-btn">
-          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-          <span>Save Project</span>
-        </button>
-        <button class="topbar-btn" type="button" id="layout-auto-btn">
-          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-          <span>Auto Arrange</span>
-        </button>
-        <button class="topbar-btn" type="button" id="back-to-studio-btn">
+        <div class="topbar-menu-wrap">
+          <button class="topbar-btn" type="button" id="app-menu-btn" data-app-menu-toggle aria-expanded="false" aria-controls="app-menu-dropdown">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            <span>Menu</span>
+            <i class="fa-solid fa-chevron-down menu-caret" aria-hidden="true"></i>
+          </button>
+          <div class="app-menu-dropdown hidden" id="app-menu-dropdown" role="menu" aria-hidden="true">
+            <button class="app-menu-item" type="button" id="layout-auto-btn" role="menuitem">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+              <span>Auto Arrange</span>
+            </button>
+            <button class="app-menu-item" type="button" id="layout-import-btn" role="menuitem">
+              <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+              <span>Import Project</span>
+            </button>
+            <button class="app-menu-item" type="button" id="layout-save-btn" role="menuitem">
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+              <span>Save Project</span>
+            </button>
+            <div class="app-menu-divider" role="separator"></div>
+            <button class="app-menu-item lang-toggle" type="button" data-lang-toggle data-i18n-skip role="menuitem">
+              <i class="fa-solid fa-language" aria-hidden="true"></i>
+              <span data-lang-label>မြန်မာ</span>
+            </button>
+          </div>
+        </div>
+        <button class="topbar-btn topbar-btn-primary" type="button" id="back-to-studio-btn">
           <i class="fa-solid fa-cubes" aria-hidden="true"></i>
           <span>Cabinet Studio</span>
         </button>

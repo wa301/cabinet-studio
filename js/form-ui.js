@@ -4,7 +4,7 @@ import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-height
 import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261202c';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
-import { applyGlobalMaterialSelections, defaultStockMaterials } from './material-presets.js?v=20261106aq';
+import { applyGlobalMaterialSelections, defaultStockMaterials, sharedStockChoices, splitStockAppearance, STOCK_FIELDS, STOCK_THICKNESSES } from './material-presets.js?v=20261106aq';
 import { CONNECTOR_REFERENCES, HARDWARE_CATEGORIES, HARDWARE_LIBRARY, THIN_HINGE_SCREWS, applyHardwarePreset, hardwarePreset, selectedHardware } from './hardware-library.js?v=20261106aq';
 
 const preparationOnlyRunners = new Set(['runner-richelieu-828', 'runner-blum-563h', 'runner-blum-563f', 'runner-blum-763h']);
@@ -50,6 +50,7 @@ const SECTION_ICONS = {
   'Door Configuration': 'fa-door-open',
   'Drawer Configuration': 'fa-box-open',
   'Interior': 'fa-grip-lines-vertical',
+  'Materials': 'fa-layer-group',
   'Dimensions': 'fa-ruler-combined',
   'Construction': 'fa-hammer',
   'Toe Kick': 'fa-shoe-prints',
@@ -80,11 +81,18 @@ export class CabinetForm {
       initial.drawers.bottomThickness = 6.35;
     }
     this.config = this._normalizeConfig(initial);
+    this._extraMaterialSets = [];
+    this._openMaterialGroup = 'carcass';
     this._render();
+  }
+
+  setExtraMaterialSets(sets = []) {
+    this._extraMaterialSets = Array.isArray(sets) ? sets.filter(Boolean) : [];
   }
 
   _render() {
     clearTimeout(this._drawerAutoTimer);
+    clearTimeout(this._inputEmitTimer);
     this._drawerHeightsDiv = null;
     this.container.innerHTML = '';
     const form = document.createElement('form');
@@ -98,7 +106,14 @@ export class CabinetForm {
         const note = form.querySelector(`[data-hardware-note="${category}"]`);
         if (note) note.textContent = 'Custom dimensions';
       }
-      if (!event.target.matches('.drawer-height-input')) this._emitChange();
+      if (event.target.matches('.drawer-height-input')) return;
+      if (event.type === 'input' && (event.target.type === 'number' || event.target.type === 'text' || event.target.dataset.length != null || event.target.dataset.holeList != null)) {
+        clearTimeout(this._inputEmitTimer);
+        this._inputEmitTimer = setTimeout(() => this._emitChange(), 95);
+        return;
+      }
+      clearTimeout(this._inputEmitTimer);
+      this._emitChange();
     };
     form.addEventListener('input', handleInput);
     form.addEventListener('change', handleInput);
@@ -107,6 +122,7 @@ export class CabinetForm {
     const sections = [
       ['front', this._frontMode() === 'drawers' ? 'Drawers' : 'Doors', this._frontDetailsTitle(), this._frontDetailsFields()],
       ...(this._frontMode() === 'doors' ? [['interior', 'Interior', 'Interior', this._interiorFields()]] : []),
+      ['materials', 'Materials', 'Materials', this._materialsFields()],
       ['construction', 'Construction', 'Construction', this._constructionFields()],
       ['toe-kick', 'Toe kick', 'Toe Kick', this._toeKickFields()],
       ['overlay', 'Overlay', 'Overlay & Reveal', this._overlayFields()],
@@ -163,6 +179,7 @@ export class CabinetForm {
         next.button.focus();
       });
     });
+    this._selectSettingsTab = select;
     select(this._activeSettingsTab);
   }
 
@@ -400,6 +417,276 @@ export class CabinetForm {
       this._makeField('Width', w, { unit: 'mm' }),
       this._makeField('Height', h, { unit: 'mm' }),
       this._makeField('Depth', d, { unit: 'mm' }),
+      wrap,
+      this._buildMaterialsOverviewStrip(),
+    ];
+  }
+
+  _stockGroupDefs() {
+    const isDrawers = this._frontMode() === 'drawers';
+    const isFaceFrame = this.config.construction === 'face-frame';
+    return [
+      {
+        type: 'carcass',
+        label: 'Case stock',
+        parts: isFaceFrame ? 'Sides, top, bottom, shelves & face-frame' : 'Sides, top, bottom, shelves & stretchers',
+        materialKey: 'caseMaterial',
+        thicknessKey: 'caseThickness',
+      },
+      {
+        type: 'front',
+        label: 'Front stock',
+        parts: isDrawers ? 'Drawer fronts' : 'Cabinet doors',
+        materialKey: 'frontMaterial',
+        thicknessKey: 'doorThickness',
+      },
+      {
+        type: 'rear',
+        label: 'Rear stock',
+        parts: this.config.backMount?.startsWith('rear-strip') ? 'Open back (strips use case stock)' : 'Back panel',
+        materialKey: 'backMaterial',
+        thicknessKey: 'backThickness',
+      },
+      {
+        type: 'drawer-side',
+        label: 'Drawer sides / back',
+        parts: 'Drawer box sides & back',
+        materialKey: 'drawerSideMaterial',
+        thicknessKey: 'drawerSideThickness',
+      },
+      {
+        type: 'drawer-bottom',
+        label: 'Drawer bottom',
+        parts: 'Drawer box bottom',
+        materialKey: 'drawerBottomMaterial',
+        thicknessKey: 'drawerBottomThickness',
+      },
+    ];
+  }
+
+  _buildMaterialsOverviewStrip() {
+    const wrap = document.createElement('div');
+    wrap.className = 'materials-overview';
+    const header = document.createElement('div');
+    header.className = 'materials-overview-head';
+    const title = document.createElement('span');
+    title.textContent = 'Materials in use';
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'materials-overview-edit';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => {
+      this._openMaterialGroup = 'carcass';
+      this._selectSettingsTab?.('materials');
+      this.form?.querySelector('#settings-tab-materials')?.focus();
+    });
+    header.append(title, editBtn);
+    wrap.appendChild(header);
+
+    const list = document.createElement('div');
+    list.className = 'materials-overview-list';
+    const groups = this._stockGroupDefs().filter(g => this._frontMode() === 'drawers' || !g.type.startsWith('drawer-'));
+    for (const group of groups) {
+      const mat = this.config.materials || {};
+      const sel = mat.stockSelections?.[group.type];
+      const appearance = splitStockAppearance(sel?.material || mat[group.materialKey]);
+      const colour = sel?.colour || appearance.colour;
+      const thickness = sel?.thickness ?? mat[group.thicknessKey];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'materials-overview-row';
+      btn.title = `${group.parts} — click to edit`;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'materials-overview-role';
+      nameSpan.textContent = group.label;
+      const valSpan = document.createElement('strong');
+      valSpan.className = 'materials-overview-val';
+      const colourPart = colour && colour !== 'Unspecified' ? ` · ${colour}` : '';
+      valSpan.textContent = `${appearance.material}${colourPart} · ${dimension(thickness)}`;
+      btn.append(nameSpan, valSpan);
+      btn.addEventListener('click', () => {
+        this._openMaterialGroup = group.type;
+        this._selectSettingsTab?.('materials');
+        const details = this.form?.querySelector(`.settings-stock-group[data-stock-type="${group.type}"]`);
+        if (details) {
+          for (const other of this.form.querySelectorAll('.settings-stock-group')) other.open = other === details;
+          details.querySelector('select')?.focus();
+        }
+      });
+      list.appendChild(btn);
+    }
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  _materialsFields() {
+    const materials = this.config.materials || {};
+    const choices = sharedStockChoices([...(this._extraMaterialSets || []), materials]);
+    const wrap = document.createElement('div');
+    wrap.className = 'settings-materials-stack';
+
+    const groups = this._stockGroupDefs();
+    for (const group of groups) {
+      const selection = materials.stockSelections?.[group.type];
+      const currentValue = materials[group.materialKey];
+      const currentThickness = materials[group.thicknessKey];
+      const appearance = splitStockAppearance(selection?.material || currentValue);
+      const materialName = appearance.material;
+      const colourName = selection?.colour || appearance.colour;
+      const selectedThickness = !selection?.measured && STOCK_THICKNESSES.find(t => Math.abs(t.thickness - currentThickness) < 1e-8);
+
+      const details = document.createElement('details');
+      details.className = 'nesting-stock-group settings-stock-group';
+      details.dataset.stockType = group.type;
+      if (this._openMaterialGroup === group.type) details.open = true;
+
+      const summary = document.createElement('summary');
+      const left = document.createElement('span');
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = group.label;
+      const partsEl = document.createElement('em');
+      partsEl.className = 'stock-parts-note';
+      partsEl.textContent = group.parts;
+      const small = document.createElement('small');
+      small.textContent = `${materialName} · ${colourName} · ${dimension(currentThickness)}`;
+      left.append(titleEl, partsEl, small);
+      const icon = document.createElement('i');
+      icon.className = 'fa-solid fa-plus';
+      icon.setAttribute('aria-hidden', 'true');
+      summary.append(left, icon);
+      details.appendChild(summary);
+
+      const pair = document.createElement('div');
+      pair.className = 'nesting-stock-pair';
+
+      const matSelect = this._createSelect(
+        choices.materials.map(name => ({ value: name, label: name, selected: name === materialName })),
+        { 'aria-label': `${group.label} material` },
+      );
+      matSelect.value = materialName;
+      const colSelect = this._createSelect(
+        choices.colours.map(name => ({ value: name, label: name, selected: name === colourName })),
+        { 'aria-label': `${group.label} colour` },
+      );
+      colSelect.value = colourName;
+
+      const thickSelect = document.createElement('select');
+      thickSelect.setAttribute('aria-label', `${group.label} thickness`);
+      for (const units of ['metric', 'imperial']) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = units === 'metric' ? 'Metric' : 'Imperial';
+        for (const t of choices.thicknesses.filter(item => item.units === units)) {
+          const opt = document.createElement('option');
+          opt.value = t.value;
+          opt.textContent = t.label;
+          if (t === selectedThickness) opt.selected = true;
+          optgroup.appendChild(opt);
+        }
+        thickSelect.appendChild(optgroup);
+      }
+      const customOpt = document.createElement('option');
+      customOpt.value = 'measured';
+      customOpt.textContent = 'Custom / measured';
+      if (!selectedThickness) customOpt.selected = true;
+      thickSelect.appendChild(customOpt);
+
+      const makeStockLabel = (labelText, control, extraClass = '') => {
+        const lbl = document.createElement('label');
+        lbl.className = `nesting-stock-field ${extraClass}`.trim();
+        const span = document.createElement('span');
+        span.textContent = labelText;
+        lbl.append(span, control);
+        return lbl;
+      };
+
+      pair.append(
+        makeStockLabel('Material', matSelect),
+        makeStockLabel('Colour', colSelect),
+        makeStockLabel('Thickness', thickSelect),
+      );
+
+      let measuredInput = null;
+      if (!selectedThickness) {
+        measuredInput = this._createInput('number', {
+          step: 'any',
+          value: String(currentThickness),
+          'aria-label': `${group.label} measured thickness`,
+        });
+        lengthInput(measuredInput);
+        const inline = document.createElement('div');
+        inline.className = 'nesting-inline-input';
+        const em = document.createElement('em');
+        em.textContent = unitLabel();
+        inline.append(measuredInput, em);
+        pair.appendChild(makeStockLabel('Measured thickness', inline, 'nesting-measured-thickness'));
+      }
+
+      details.addEventListener('toggle', () => {
+        if (details.open) {
+          this._openMaterialGroup = group.type;
+          for (const other of wrap.querySelectorAll('.settings-stock-group')) {
+            if (other !== details) other.open = false;
+          }
+        } else if (this._openMaterialGroup === group.type) {
+          this._openMaterialGroup = null;
+        }
+      });
+
+      const commit = (event) => {
+        event.stopPropagation();
+        const latestChoices = sharedStockChoices([...(this._extraMaterialSets || []), this.config.materials]);
+        const chosen = latestChoices.thicknesses.find(t => t.value === thickSelect.value);
+        const editingThickness = event.target === measuredInput;
+        const fields = STOCK_FIELDS[group.type];
+        const thickness = chosen?.thickness ?? (editingThickness
+          ? Number(readLength(measuredInput).toPrecision(15))
+          : this.config.materials[fields.thickness]);
+        if (!Number.isFinite(thickness) || thickness <= 0) {
+          measuredInput?.setCustomValidity('Enter a thickness greater than zero.');
+          measuredInput?.reportValidity();
+          return;
+        }
+        this.config = this.getConfig();
+        const previousUnits = this.config.materials.stockSelections?.[group.type]?.units ?? getUnits();
+        const nextSelection = {
+          material: matSelect.value,
+          colour: colSelect.value,
+          thickness,
+          units: chosen?.units ?? (editingThickness ? getUnits() : previousUnits),
+          measured: !chosen,
+        };
+        const nextMaterials = {
+          ...this.config.materials,
+          stockSelections: {
+            ...this.config.materials.stockSelections,
+            [group.type]: nextSelection,
+          },
+        };
+        this.config.materials = applyGlobalMaterialSelections(nextMaterials, this.config.drawers);
+        this.config.drawers.sideThickness = this.config.materials.drawerSideThickness;
+        this.config.drawers.bottomThickness = this.config.materials.drawerBottomThickness;
+        this._openMaterialGroup = group.type;
+        const scroll = this.container.scrollTop;
+        this._render();
+        this.container.scrollTop = scroll;
+        this._emitChange();
+      };
+
+      for (const select of [matSelect, colSelect, thickSelect]) {
+        select.addEventListener('input', e => e.stopPropagation());
+        select.addEventListener('change', commit);
+      }
+      if (measuredInput) {
+        measuredInput.addEventListener('input', e => e.stopPropagation());
+        measuredInput.addEventListener('change', commit);
+      }
+
+      details.appendChild(pair);
+      wrap.appendChild(details);
+    }
+
+    return [
+      this._makeBlurb('View and edit sheet materials and thicknesses for every part group.'),
       wrap,
     ];
   }
@@ -1411,6 +1698,7 @@ export class CabinetForm {
   }
 
   _emitChange(autoSize = true) {
+    clearTimeout(this._inputEmitTimer);
     const config = this.getConfig();
     this.config = config;
     this.refreshValidation();
@@ -1427,6 +1715,7 @@ export class CabinetForm {
   }
 
   setDisplayUnits(value) {
+    clearTimeout(this._inputEmitTimer);
     this.config = this.getConfig();
     setUnits(value);
     this.config.units = getUnits();
@@ -1435,6 +1724,7 @@ export class CabinetForm {
   }
 
   importConfig(data) {
+    clearTimeout(this._inputEmitTimer);
     if (data.units) setUnitsFromProject(data.units);
     this.config = this._normalizeConfig(data);
     this._render();
