@@ -344,7 +344,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) > .tablet-nav { grid-row: 4; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) .project-tabs { display: none; }
   #app[data-tablet-view="preview"]:not(.is-fullscreen) .sidebar-header { display: none; }
-  #app.is-fullscreen #quick-size.collapsed .qs-body { display: block; }
 
   /* Smaller type to fit the phone. */
   body { font-size: 11px; }

@@ -14,6 +14,8 @@ function init() {
     app.classList.toggle('is-fullscreen', on);
     document.documentElement.classList.toggle('has-fullscreen-view', on);
     try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+    const qs = document.getElementById('quick-size'); // open the size card in fullscreen, fold it again on exit; the user can still toggle it
+    if (qs) { qs.classList.toggle('collapsed', !on); qs.querySelector('.qs-head')?.setAttribute('aria-expanded', String(on)); }
     label();
     window.dispatchEvent(new Event('resize')); // let the 3D canvas refit
   };
