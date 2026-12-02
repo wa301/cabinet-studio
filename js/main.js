@@ -1,6 +1,6 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
 import { initTabletViews } from './tablet-ui.js?v=20261102a';
-import { dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202a';
+import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202c';
 // main.js - Application entry point
 import { CabinetViewport } from './three-viewport.js?v=20261106as';
 import { CabinetForm } from './form-ui.js?v=20261106at';
@@ -495,7 +495,7 @@ function updatePanelList(panels) {
     main.className = 'panel-row-main';
     main.append(
       makePanelRowSpan('panel-name', panel.name),
-      makePanelRowSpan('panel-dims', `${dims} ${unitLabel()}`),
+      makePanelRowSpan('panel-dims', isFtInMode() ? dims : `${dims} ${unitLabel()}`),
       makePanelRowSpan('panel-meta', metaParts.join(', '))
     );
 

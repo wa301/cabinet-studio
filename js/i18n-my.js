@@ -380,6 +380,7 @@ window.CABINET_I18N.my = {
     'Design cabinets. Cut with confidence.': 'ဗီရို ဒီဇိုင်းဆွဲ၊ စိတ်ချစွာ ဖြတ်တောက်။',
     'Parametric cabinets with 3D preview, drilling and DXF / ZIP export for the workshop.': 'အလုပ်ရုံအတွက် 3D မြင်ကွင်း၊ အပေါက်ဖောက်နေရာ နှင့် DXF / ZIP ထုတ်ပေးသော ဗီရို ဒီဇိုင်း app။',
     'Metric (cm)': 'မက်ထရစ် (စင်တီမီတာ)',
+    'Imperial (ft-in, tape)': 'အင်ပီရီရယ် (ပေ-လက်မ၊ ပေကြိုး)',
     'Choose your language': 'ဘာသာစကား ရွေးပါ',
     'Start designing': 'ဒီဇိုင်း စဆွဲမည်',
     'You can change this any time from the top bar.': 'အပေါ် bar မှ အချိန်မရွေး ပြောင်းနိုင်ပါသည်။',

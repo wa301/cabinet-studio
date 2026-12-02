@@ -1,4 +1,4 @@
-import { dimension, formatLength, stockDimension, unitLabel } from './units.js?v=20261202a';
+import { dimension, formatLength, stockDimension, unitLabel } from './units.js?v=20261202c';
 function clampPositive(value, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : fallback;
@@ -24,6 +24,14 @@ const PACKING_STRATEGIES = [
   { id: 'max-side', orientationBias: 'auto' },
   { id: 'area', orientationBias: 'auto' },
   { id: 'height', orientationBias: 'tall' },
+  { id: 'width', orientationBias: 'wide' },
+  { id: 'width', orientationBias: 'auto' },
+  { id: 'area', orientationBias: 'tall' },
+  { id: 'area', orientationBias: 'wide' },
+  { id: 'strip-tall', orientationBias: 'tall' },
+  { id: 'strip-wide', orientationBias: 'wide' },
+  { id: 'max-side', orientationBias: 'tall' },
+  { id: 'max-side', orientationBias: 'wide' },
 ];
 
 function materialKey(panel) {
