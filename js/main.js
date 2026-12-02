@@ -966,8 +966,11 @@ function makePanelRowSpan(className, text) {
 function buildPanelPreviewSvg(panel) {
   const width = Math.max(1, panel.cutWidth || panel.sizeX || 1);
   const height = Math.max(1, panel.cutHeight || panel.sizeY || 1);
-  const pad = Math.max(width, height) * 0.06;
-  const viewBox = `${-pad} ${-pad} ${width + pad * 2} ${height + pad * 2}`;
+  const big = Math.max(width, height);
+  const pad = big * 0.06;
+  const dimGap = big * 0.12;
+  const fs = big * 0.095;
+  const viewBox = `${-pad - dimGap * 1.9} ${-pad} ${width + pad * 2 + dimGap * 1.9} ${height + pad * 2 + dimGap * 1.9}`;
   const strokeWidth = Math.max(1, Math.max(width, height) / 280);
   const holes = (panel.holes || []).map(hole => {
     const r = Math.max(1.5, (hole.diameter || 5) / 2);
@@ -988,7 +991,17 @@ function buildPanelPreviewSvg(panel) {
     return `<path d="M ${b.x - s} ${b.y} h ${s * 2} M ${b.x} ${b.y - s} v ${s * 2}" stroke="#555555" stroke-width="${strokeWidth}" />`;
   }).join('');
 
+  const dc = '#b3261e', dw = Math.max(1, big / 400), tk = big * 0.02;
+  const wText = `${formatLength(width)} ${unitLabel()}`, hText = `${formatLength(height)} ${unitLabel()}`;
+  const dims = `<g class="panel-dims-lines" stroke="${dc}" stroke-width="${dw}" fill="${dc}" font-family="sans-serif" font-size="${fs}" font-weight="600">
+      <path d="M 0 ${height + dimGap} H ${width} M 0 ${height + dimGap - tk} V ${height + dimGap + tk} M ${width} ${height + dimGap - tk} V ${height + dimGap + tk}" fill="none" />
+      <text x="${width / 2}" y="${height + dimGap + fs * 1.15}" text-anchor="middle" stroke="none">${wText}</text>
+      <path d="M ${-dimGap} 0 V ${height} M ${-dimGap - tk} 0 H ${-dimGap + tk} M ${-dimGap - tk} ${height} H ${-dimGap + tk}" fill="none" />
+      <text transform="translate(${-dimGap - fs * 0.35} ${height / 2}) rotate(-90)" text-anchor="middle" stroke="none">${hText}</text>
+    </g>
+  `;
   return `<svg class="panel-preview-svg" viewBox="${viewBox}" role="img" aria-label="${escapeHtml(panel.name)} preview">
+    ${dims}
     <g transform="translate(0 ${height}) scale(1 -1)">
       <rect x="0" y="0" width="${width}" height="${height}" rx="${Math.min(width, height) * 0.015}" fill="#f0f0f0" stroke="#888888" stroke-width="${strokeWidth}" />
       ${notches}
