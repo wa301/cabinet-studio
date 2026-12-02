@@ -293,3 +293,32 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #quick-size .qs-val { min-width: 0; height: 36px; padding: 0 4px; border: 1px solid var(--line, #cfcfcf); border-radius: 9px; text-align: center; font: 600 13px var(--font-body, system-ui, sans-serif); background: var(--bg-soft, #fff); color: var(--text-strong, #252525); }
 #quick-size button:focus-visible, #quick-size input:focus-visible { outline: 2px solid var(--accent, #3a3a3a); outline-offset: 2px; }
 @media (max-width: 600px) { #quick-size { width: 228px; } #quick-size .qs-row { grid-template-columns: 40px 34px minmax(0,1fr) 34px; } #quick-size .qs-val { font-size: 12px; padding: 0 2px; } }
+
+/* ---- Cut guide (beginner cutting list) ------------------------------------------- */
+.cg-open { margin-left: auto; min-height: 40px; padding: 0 12px; border: 1px solid var(--accent, #3a3a3a); border-radius: 10px; background: var(--accent-soft, #f3f3f3); color: var(--text-strong, #1f1f1f); font: 700 13px var(--font-body, system-ui, sans-serif); }
+#cut-guide { position: fixed; inset: 0; z-index: 1500; display: grid; background: var(--bg, #f8f5ee); color: var(--text, #252525); font-family: var(--font-body, system-ui, sans-serif); }
+#cut-guide .cg-card { display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+#cut-guide .cg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line, #ddd); }
+#cut-guide h2 { margin: 0; font-size: 18px; }
+#cut-guide .cg-close, #cut-guide .cg-switch { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong, #bbb); border-radius: 10px; background: var(--surface-raised, #fff); color: var(--text-strong, #1f1f1f); font: 700 14px inherit; }
+#cut-guide .cg-switch { margin: 4px 0 10px; border-color: var(--accent, #3a3a3a); }
+#cut-guide .cg-body { overflow-y: auto; padding: 12px 14px 28px; -webkit-overflow-scrolling: touch; }
+#cut-guide .cg-note, #cut-guide .cg-total { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+#cut-guide .cg-tips { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line-strong, #ccc); border-radius: 10px; font-size: 13px; line-height: 1.6; }
+#cut-guide .cg-tips summary { min-height: 32px; font-weight: 700; cursor: pointer; }
+#cut-guide .cg-tips ul { margin: 6px 0 2px; padding-left: 18px; }
+#cut-guide .cg-part { margin: 0 0 12px; padding: 12px; border: 1px solid var(--line-strong, #ccc); border-radius: 12px; background: var(--surface-inset, #fff); }
+#cut-guide .cg-part.is-done { opacity: .5; }
+#cut-guide .cg-part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#cut-guide h3 { margin: 0; font-size: 16px; }
+#cut-guide .cg-qty { font-weight: 800; color: var(--accent-text, #8a5e12); }
+#cut-guide .cg-size { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 10px 0; }
+#cut-guide .cg-size > div { padding: 8px; border-radius: 10px; background: var(--bg-soft, #f2efe8); text-align: center; }
+#cut-guide .cg-size small { display: block; font-size: 11px; opacity: .8; }
+#cut-guide .cg-size b { display: block; font-size: 20px; line-height: 1.3; color: var(--text-strong, #111); }
+#cut-guide .cg-size em { display: block; font-style: normal; font-size: 12px; opacity: .8; }
+#cut-guide ol { margin: 0 0 8px; padding-left: 20px; font-size: 14px; line-height: 1.7; }
+#cut-guide .cg-extra { margin: 4px 0; font-size: 13px; }
+#cut-guide .cg-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
+#cut-guide .cg-check input { width: 24px; height: 24px; }
+#cut-guide button:focus-visible, #cut-guide input:focus-visible, #cut-guide summary:focus-visible { outline: 2px solid var(--accent, #3a3a3a); outline-offset: 2px; }

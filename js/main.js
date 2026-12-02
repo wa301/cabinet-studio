@@ -181,6 +181,8 @@ function refreshDerivedState() {
   form.setExtraMaterialSets(currentProject.cabinets.map((c) => c.config.materials));
   currentPanels = computePanels(activeCabinet.config);
   currentProjectPanels = buildProjectPanels(currentProject);
+  window.__cabinetPanels = currentProjectPanels;
+  window.dispatchEvent(new CustomEvent('cabinet-panels'));
 
   renderProjectTabs();
   updatePanelList(currentPanels);
