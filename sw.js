@@ -3,7 +3,7 @@
  * - Same-origin files: network first, cache fallback (always fresh when online).
  * - CDN libraries (three.js, fonts, icons) and large CAD/hardware files: cache first.
  */
-const VERSION = 'd733c1ab12';
+const VERSION = '40a068ce26';
 const SHELL_CACHE = `cabinet-shell-${VERSION}`;
 const RUNTIME_CACHE = 'cabinet-runtime-v1';
 const PRECACHE = [
@@ -33,7 +33,6 @@ const PRECACHE = [
   './js/cad-solids.js',
   './js/cad-worker.js',
   './js/cam-joinery.js',
-  './js/cut-guide.js',
   './js/dado-joinery.js',
   './js/detail-cutters.js',
   './js/detail-machining.js',
@@ -43,7 +42,6 @@ const PRECACHE = [
   './js/exploded-view.js',
   './js/form-ui.js',
   './js/front-layout.js',
-  './js/fullscreen.js',
   './js/hardware-library.js',
   './js/hardware-models.js',
   './js/hardware-view.js',
@@ -60,12 +58,10 @@ const PRECACHE = [
   './js/panel-solid.js',
   './js/project-io.js',
   './js/pwa.js',
-  './js/quick-size.js',
   './js/routing-outline.js',
   './js/runner-layout.js',
   './js/runner-preview.js',
   './js/step-writer.js',
-  './js/swatches.js',
   './js/tablet-ui.js',
   './js/theme.js',
   './js/three-viewport.js',

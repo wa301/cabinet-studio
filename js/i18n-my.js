@@ -36,6 +36,11 @@ window.CABINET_I18N.my = {
     // --- 3D view ---------------------------------------------------------------
     'Cabinet Settings': 'ဗီရို ဆက်တင်',
     'Cabinet settings': 'ဗီရို ဆက်တင်',
+    'Adjust size, doors & materials — updates 3D live': 'အရွယ်အစား၊ တံခါးနှင့် ပစ္စည်းများ ပြင်ပါ — 3D တွင် ချက်ချင်းမြင်ရမည်',
+    'Hide 3D': '3D ပိတ်',
+    'Show 3D': '3D ပြ',
+    'Reset view': 'မြင်ကွင်း ပြန်ချိန်',
+    'Reset camera view': 'ကင်မရာ မူလနေရာ ပြန်ချိန်',
     'Units': 'ယူနစ်',
     'Metric (mm)': 'မက်ထရစ် (mm)',
     'Imperial (inches)': 'လက်မ (inch)',

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { defaultCabinet, computePanels, validateCabinet } from '../js/cabinet-math.js';
 import { HARDWARE_LIBRARY, applyHardwarePreset, hardwareBom, selectedHardware } from '../js/hardware-library.js';
 import { createProjectFromConfig, normalizeProject, buildProjectPanels } from '../js/project-io.js';
-import { setUnits } from '../js/units.js?v=20261202d';
+import { setUnits } from '../js/units.js?v=20261202c';
 globalThis.window = {};
 const { panelToDxf, sheetToDxf, machiningSchedule } = await import('../js/dxf-writer.js');
 const base = defaultCabinet();

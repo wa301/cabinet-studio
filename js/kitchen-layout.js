@@ -3,7 +3,7 @@ import { requestCad } from './cad-client.js?v=20261103s';
 import { basicPanelGeometry, machinedPanelGeometry } from './panel-mesh.js';
 import { createPanelMaterial, disposePanelMaterial } from './viewport-materials.js';
 import { addHardwareModels } from './hardware-view.js?v=20261106as';
-import { formatLength, isImperial, lengthInput, readLength, setUnitsFromProject, unitLabel } from './units.js?v=20261202d';
+import { formatLength, isImperial, lengthInput, readLength, setUnitsFromProject, unitLabel } from './units.js?v=20261202c';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { downloadProjectFile } from './dxf-writer.js?v=20261106aq';

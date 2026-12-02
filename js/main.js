@@ -1,9 +1,9 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
-import { initTabletViews } from './tablet-ui.js?v=20261102a';
-import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202d';
+import { initTabletViews } from './tablet-ui.js?v=20261202f';
+import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202c';
 // main.js - Application entry point
-import { CabinetViewport } from './three-viewport.js?v=20261106as';
-import { CabinetForm } from './form-ui.js?v=20261202k';
+import { CabinetViewport } from './three-viewport.js?v=20261202f';
+import { CabinetForm } from './form-ui.js?v=20261202f';
 import { computePanels } from './cabinet-math.js?v=20261106aq';
 import { downloadManufacturingZip, downloadPanelDxf, downloadSheetDxf, downloadProjectFile } from './dxf-writer.js?v=20261106aq';
 import { buildNestingPlan } from './nesting.js?v=20261105h';
@@ -181,8 +181,6 @@ function refreshDerivedState() {
   form.setExtraMaterialSets(currentProject.cabinets.map((c) => c.config.materials));
   currentPanels = computePanels(activeCabinet.config);
   currentProjectPanels = buildProjectPanels(currentProject);
-  window.__cabinetPanels = currentProjectPanels;
-  window.dispatchEvent(new CustomEvent('cabinet-panels'));
 
   renderProjectTabs();
   updatePanelList(currentPanels);

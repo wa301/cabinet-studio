@@ -76,7 +76,7 @@ html.lang-my #viewport-container::after {
   content: "တံခါးနှင့် အံဆွဲများကို နှိပ်ပြီး ဖွင့်ပိတ် ကြည့်ပါ";
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   html.lang-my #viewport-container::after {
     content: "တံခါး၊ အံဆွဲကို နှိပ်၍ ဖွင့်ပါ";
   }
@@ -323,14 +323,12 @@ html.lang-my #viewport-container::after {
   .welcome .depth-5 { display: none; }
 }
 
-/* Phones: Myanmar labels stay single-row in 3-button header */
-@media (max-width: 600px) {
-  html.lang-my .topbar-actions {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
+/* Phones: Myanmar labels stay single-row and uniform in header */
+@media (max-width: 768px) {
   html.lang-my .topbar-btn,
   html.lang-my .topbar-btn-primary {
-    min-height: 44px;
+    height: 38px;
+    min-height: 38px;
     font-size: 12px;
   }
 }

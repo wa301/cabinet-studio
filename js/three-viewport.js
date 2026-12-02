@@ -122,11 +122,16 @@ export class CabinetViewport {
           `<button type="button" tabindex="-1" class="view-cube-face view-cube-${view.toLowerCase()}" data-view="${view.toLowerCase()}">${view}</button>`
         ).join('')}</div>
       </div>
-      <select aria-label="Camera view">
-        <option value="">Views…</option>
-        <option value="home">Home</option>
-        ${views.map(view => `<option value="${view.toLowerCase()}">${view}</option>`).join('')}
-      </select>`;
+      <div class="view-cube-actions">
+        <button type="button" class="view-cube-home" data-view="home" title="Reset view" aria-label="Reset camera view">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+        </button>
+        <select aria-label="Camera view">
+          <option value="">Views…</option>
+          <option value="home">Home</option>
+          ${views.map(view => `<option value="${view.toLowerCase()}">${view}</option>`).join('')}
+        </select>
+      </div>`;
     this.viewCube.addEventListener('click', event => {
       const view = event.target.closest('[data-view]')?.dataset.view;
       if (view) this.setView(view);

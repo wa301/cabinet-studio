@@ -170,13 +170,14 @@ summary:focus-visible {
 .export-row-btn,
 .mini-btn,
 .chip,
-.drawer-auto-btn {
-  min-height: 40px;
+.drawer-auto-btn,
+.mobile-3d-toggle {
+  min-height: 38px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
   background: var(--surface-raised);
   color: var(--text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -185,6 +186,8 @@ summary:focus-visible {
 }
 
 .topbar-btn {
+  height: 38px;
+  min-height: 38px;
   padding: 0 13px;
   white-space: nowrap;
 }
@@ -201,7 +204,8 @@ summary:focus-visible {
 .nesting-setup-tabs button:hover,
 .viewport-toggle:hover,
 .export-row-btn:hover,
-.mini-btn:hover {
+.mini-btn:hover,
+.mobile-3d-toggle:hover {
   background: var(--surface-raised-hover);
   border-color: var(--accent);
   color: var(--text-strong);
@@ -210,16 +214,18 @@ summary:focus-visible {
 
 .topbar-btn:active,
 .mini-btn:active,
-.export-row-btn:active {
+.export-row-btn:active,
+.mobile-3d-toggle:active {
   transform: translateY(1px);
   box-shadow: var(--shadow-inset);
 }
 
 .topbar-btn-primary,
 .topbar-btn-primary:hover {
-  min-height: 40px;
-  margin-left: 2px;
-  padding: 0 16px;
+  height: 38px;
+  min-height: 38px;
+  margin-left: 0;
+  padding: 0 15px;
   border-color: rgba(255, 195, 155, 0.34);
   background: var(--accent-grad);
   color: #ffffff;
@@ -345,6 +351,26 @@ summary:focus-visible {
   color: var(--text-strong);
 }
 
+.sidebar-subtitle {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.mobile-3d-toggle {
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .panel-info-head span,
 .kitchen-layout .panel-meta {
   color: var(--muted);
@@ -382,7 +408,7 @@ summary:focus-visible {
 
 .settings-tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .settings-tabs button,
@@ -390,7 +416,9 @@ summary:focus-visible {
 .tab,
 .nesting-setup-tabs button,
 .tablet-nav button {
-  min-height: 38px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 8px;
   background: transparent;
   border: 1px solid transparent;
   box-shadow: none;
@@ -541,6 +569,10 @@ input[type="radio"] {
 }
 
 .drawer-height-lock {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
   color: var(--muted);
 }
 
@@ -550,10 +582,19 @@ input[type="radio"] {
   color: var(--accent-text);
 }
 
+.mini-btn {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
 .drawer-auto-btn,
 .export-row-btn {
+  height: 32px;
   min-height: 32px;
   padding: 0 10px;
+  font-size: 11.5px;
   border-color: rgba(255, 195, 155, 0.3);
   background: var(--accent-grad);
   color: #ffffff;
@@ -621,7 +662,7 @@ input[type="radio"] {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -638,15 +679,32 @@ input[type="radio"] {
   background: var(--panel-strong);
 }
 
+.materials-overview-left,
+.stock-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.material-swatch {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
 .materials-overview-role {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .materials-overview-val {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text-strong);
   text-align: right;
@@ -764,10 +822,13 @@ input[type="radio"] {
   box-shadow: var(--shadow-raised);
 }
 
+.viewport-top-tools .topbar-btn,
 .viewport-toggle,
 .viewport-copies {
-  padding: 0 11px;
+  height: 36px;
   min-height: 36px;
+  padding: 0 11px;
+  font-size: 12px;
 }
 
 .viewport-toggle:has(input:checked) {
@@ -783,7 +844,8 @@ input[type="radio"] {
 }
 
 .viewport-copies input {
-  min-height: 28px;
+  min-height: 26px;
+  height: 26px;
   border-radius: 6px;
 }
 
@@ -821,17 +883,23 @@ input[type="radio"] {
 }
 
 #cad-status.busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: var(--accent-soft);
   color: var(--text-strong);
   border-top-color: var(--accent);
 }
 
 #cad-status.busy::before {
+  content: '';
   width: 11px;
   height: 11px;
-  flex-basis: 11px;
-  border-color: var(--line-strong);
+  flex: 0 0 11px;
+  border: 2px solid var(--line-strong);
   border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cad-status-spin 0.8s linear infinite;
 }
 
 /* ---- Parts List & CAD Previews -------------------------------------------- */
@@ -1199,8 +1267,8 @@ input[type="radio"] {
   display: none;
 }
 
-/* ---- Responsive Topbar Override (3-Control Clean Header) ------------------ */
-@media (max-width: 1180px), (max-width: 1366px) and (any-pointer: coarse) {
+/* ---- Responsive Topbar & Phone Controls (<= 768px) ----------------------- */
+@media (max-width: 768px) {
   .topbar {
     flex-wrap: nowrap;
   }
@@ -1209,58 +1277,42 @@ input[type="radio"] {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
-    width: 100%;
-    grid-template-columns: none;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .topbar-actions .topbar-btn {
-    width: auto;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
     flex: 0 0 auto;
-    padding: 0 12px;
   }
 
   .topbar-actions .topbar-btn-primary {
-    margin-left: auto;
-    flex: 1 1 auto;
-    max-width: 260px;
-    min-width: 132px;
-    justify-content: center;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
+    flex: 0 1 auto;
+    white-space: nowrap;
   }
 
   .tablet-nav button {
     border: 1px solid transparent;
     background: transparent;
     color: var(--muted);
+    height: 38px;
+    min-height: 38px;
+    font-size: 12.5px;
   }
 
   .tablet-nav button[aria-pressed="true"] {
     background: var(--accent-grad);
+    border-color: rgba(255, 200, 165, 0.35);
     color: #ffffff;
-  }
-}
-
-@media (max-width: 600px) {
-  .topbar-actions {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 6px;
-    width: 100%;
-  }
-
-  .topbar-actions .topbar-btn,
-  .topbar-actions .topbar-btn-primary {
-    width: 100%;
-    min-height: 44px;
-    flex-direction: row;
-    padding: 0 10px;
-    font-size: 12px;
-    gap: 6px;
-  }
-
-  .topbar-actions .topbar-btn-primary {
-    max-width: none;
-    min-width: 0;
+    box-shadow: var(--accent-shadow);
   }
 }
 
@@ -1270,7 +1322,7 @@ html, body, #app, #form-container, #panel-info, .panel-scroll,
   touch-action: manipulation;
 }
 
-@media (any-pointer: coarse) {
+@media (max-width: 768px) and (any-pointer: coarse) {
   #app input:not([type="checkbox"]):not([type="radio"]),
   #app select,
   #app textarea {

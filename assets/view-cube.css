@@ -3,21 +3,27 @@
   right: 12px;
   bottom: 12px;
   z-index: 3;
-  width: 112px;
+  width: 144px;
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 .view-cube-stage {
-  height: 112px;
+  height: 100px;
   display: grid;
   place-items: center;
   perspective: 500px;
 }
 .view-cube {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   transform-style: preserve-3d;
+}
+.view-cube-actions {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
 }
 .view-cube-control button, .view-cube-control select {
   border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.16));
@@ -32,24 +38,34 @@
   border-color: var(--accent, #d97c46);
   color: var(--text-strong, #ffffff);
 }
+.view-cube-home {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
 .view-cube-face {
   position: absolute;
   inset: 0;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   backface-visibility: hidden;
   border-radius: 4px;
 }
-.view-cube-front { transform: rotateY(180deg) translateZ(32px); }
-.view-cube-back { transform: translateZ(32px); }
-.view-cube-left { transform: rotateY(90deg) translateZ(32px); }
-.view-cube-right { transform: rotateY(-90deg) translateZ(32px); }
-.view-cube-top { transform: rotateX(90deg) translateZ(32px) rotateZ(180deg); }
-.view-cube-bottom { transform: rotateX(-90deg) translateZ(32px); }
+.view-cube-front { transform: rotateY(180deg) translateZ(30px); }
+.view-cube-back { transform: translateZ(30px); }
+.view-cube-left { transform: rotateY(90deg) translateZ(30px); }
+.view-cube-right { transform: rotateY(-90deg) translateZ(30px); }
+.view-cube-top { transform: rotateX(90deg) translateZ(30px) rotateZ(180deg); }
+.view-cube-bottom { transform: rotateX(-90deg) translateZ(30px); }
 .view-cube-control select {
   width: 100%;
-  min-height: 40px;
+  min-height: 36px;
+  height: 36px;
   border-radius: 8px;
   background: var(--input-bg, #161619);
   box-shadow: var(--shadow-inset, none);
+  padding: 0 8px;
 }

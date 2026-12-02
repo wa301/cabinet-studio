@@ -3,7 +3,7 @@ import { defaultCabinet } from '../js/cabinet-math.js';
 import { applyHardwarePreset } from '../js/hardware-library.js';
 import { frontLayout } from '../js/front-layout.js';
 import { createProjectFromConfig, buildProjectPanels, normalizeProject } from '../js/project-io.js';
-import { setUnits } from '../js/units.js?v=20261202d';
+import { setUnits } from '../js/units.js?v=20261202c';
 globalThis.window = { JSZip: (await import('../lib/jszip.min.js')).default };
 const { downloadManufacturingZip } = await import('../js/dxf-writer.js');
 let downloaded;
