@@ -275,3 +275,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html.lang-my .field label, html.lang-my label, html.lang-my .panel-meta { font-size: 11px; }
   html.lang-my .panel-name { font-size: 13px; }
 }
+
+/* ---- Quick size card on the 3D view (beginner friendly: tap − / +) ---------------- */
+#quick-size {
+  position: absolute; top: 8px; left: 8px; z-index: 4;
+  width: 236px; padding: 6px; border: 1px solid #dedede; border-radius: 12px;
+  background: rgba(255,255,255,0.96); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  color: #252525; font: 600 12px var(--font-body, system-ui, sans-serif);
+}
+#quick-size .qs-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0 6px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+#quick-size.collapsed { width: auto; }
+#quick-size.collapsed .qs-body { display: none; }
+#quick-size .qs-row { display: grid; grid-template-columns: 44px 36px minmax(0,1fr) 36px; align-items: center; gap: 4px; margin-top: 4px; }
+#quick-size .qs-label { font-size: 11px; color: #5a5a5a; }
+#quick-size .qs-btn { min-height: 36px; border: 1px solid #cfcfcf; border-radius: 9px; background: #fff; color: #252525; font-size: 20px; font-weight: 700; line-height: 1; }
+#quick-size .qs-btn:active { background: #ededed; }
+#quick-size .qs-val { min-width: 0; height: 36px; padding: 0 4px; border: 1px solid #cfcfcf; border-radius: 9px; text-align: center; font: 600 13px var(--font-body, system-ui, sans-serif); background: #fff; color: #252525; }
+#quick-size button:focus-visible, #quick-size input:focus-visible { outline: 2px solid #3a3a3a; outline-offset: 2px; }
+@media (max-width: 600px) { #quick-size { width: 228px; } #quick-size .qs-row { grid-template-columns: 40px 34px minmax(0,1fr) 34px; } #quick-size .qs-val { font-size: 12px; padding: 0 2px; } }

@@ -50,6 +50,7 @@ export const formatLength = mm => isFtIn() ? formatFtIn(mm) : Number(toDisplay(m
 export const dimension = mm => Number.isFinite(Number(mm)) ? (isFtIn() ? formatLength(mm) : `${formatLength(mm)} ${unitLabel()}`) : '-';
 export function lengthInput(input) {
  input.dataset.length = 'true'; input.dataset.mm = input.value;
+ if (isImperial() || isCm()) input.type = 'text'; // number inputs would blank 2' 7 1/2"
  input.value = formatLength(input.value); input.dataset.displayValue = input.value;
  if (isImperial() || isCm()) { input.type = 'text'; input.inputMode = 'decimal'; input.placeholder = isCm() ? 'e.g. 72.5' : isFtIn() ? 'e.g. 2\' 7 1/2' : 'e.g. 24 or 23 3/4'; for (const a of ['min','max','step']) input.removeAttribute(a); }
  if (!input.dataset.lengthListener) {
