@@ -322,3 +322,40 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #cut-guide .cg-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
 #cut-guide .cg-check input { width: 24px; height: 24px; }
 #cut-guide button:focus-visible, #cut-guide input:focus-visible, #cut-guide summary:focus-visible { outline: 2px solid var(--accent, #3a3a3a); outline-offset: 2px; }
+
+/* ---- Material swatches ------------------------------------------------------------ */
+.mat-swatch { display: inline-block; flex: none; width: 22px; height: 22px; margin-right: 8px; vertical-align: middle; border: 1px solid var(--line-strong, #bbb); border-radius: 6px; }
+.materials-overview-row { display: flex; align-items: center; }
+.settings-stock-group > summary > span { display: flex; flex-wrap: wrap; align-items: center; }
+
+/* ---- Full-screen 3D view ------------------------------------------------------------ */
+#fs-toggle { position: absolute; top: 8px; right: 84px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong, #d9d9d9); border-radius: 10px; background: var(--surface-inset, rgba(255,255,255,.96)); color: var(--text-strong, #252525); font: 600 12px var(--font-body, system-ui, sans-serif); }
+#app.is-fullscreen #fs-toggle { position: fixed; top: max(8px, env(safe-area-inset-top)); z-index: 1100; }
+#app.is-fullscreen > .topbar, #app.is-fullscreen > .tablet-nav, #app.is-fullscreen > .sidebar-shell, #app.is-fullscreen > #panel-info { display: none !important; }
+#app.is-fullscreen > #viewport-panel { display: flex !important; position: fixed; inset: 0; z-index: 1000; border-radius: 0; margin: 0; }
+#app.is-fullscreen .project-tabs { display: none; }
+
+/* ---- Phones: Preview = 3D model on top, all settings underneath (no tab hopping) ---- */
+@media (max-width: 600px) {
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) { grid-template-rows: auto minmax(190px, 40dvh) minmax(0, 1fr) auto; }
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) > #viewport-panel { grid-row: 2; display: flex; }
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) > .sidebar-shell { grid-row: 3; display: flex; }
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) > .tablet-nav { grid-row: 4; }
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) .project-tabs { display: none; }
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) #quick-size { display: none; } /* settings below already hold the sizes */
+  #app[data-tablet-view="preview"]:not(.is-fullscreen) .sidebar-header { display: none; }
+  #app.is-fullscreen #quick-size { display: block; }
+
+  /* Smaller type to fit the phone. */
+  body { font-size: 11px; }
+  .topbar-btn, .topbar-btn-primary { font-size: 10px; }
+  .tablet-nav button, .settings-tabs button, .tab, .mode-card, .nesting-setup-tabs button { font-size: 10px; }
+  .field label, .field-label, label { font-size: 10px; }
+  input, select, textarea { font-size: 12px; }
+  .panel-name { font-size: 12px; }
+  .panel-dims, .panel-meta { font-size: 10px; }
+  html.lang-my .topbar-btn, html.lang-my .topbar-btn-primary, html.lang-my .tablet-nav button, html.lang-my .settings-tabs button,
+  html.lang-my .tab, html.lang-my .mode-card, html.lang-my .nesting-setup-tabs button { font-size: 10px; }
+  html.lang-my .field label, html.lang-my label, html.lang-my .panel-meta { font-size: 10px; }
+  html.lang-my .panel-name { font-size: 12px; }
+}

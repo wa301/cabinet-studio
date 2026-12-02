@@ -4,6 +4,7 @@ import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-height
 import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261202d';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
+import { swatchEl } from './swatches.js?v=20261202j';
 import { applyGlobalMaterialSelections, defaultStockMaterials, sharedStockChoices, splitStockAppearance, STOCK_FIELDS, STOCK_THICKNESSES } from './material-presets.js?v=20261106aq';
 import { CONNECTOR_REFERENCES, HARDWARE_CATEGORIES, HARDWARE_LIBRARY, THIN_HINGE_SCREWS, applyHardwarePreset, hardwarePreset, selectedHardware } from './hardware-library.js?v=20261106aq';
 
@@ -503,7 +504,7 @@ export class CabinetForm {
       valSpan.className = 'materials-overview-val';
       const colourPart = colour && colour !== 'Unspecified' ? ` · ${colour}` : '';
       valSpan.textContent = `${appearance.material}${colourPart} · ${dimension(thickness)}`;
-      btn.append(nameSpan, valSpan);
+      btn.append(swatchEl(appearance.material, colour), nameSpan, valSpan);
       btn.addEventListener('click', () => {
         this._openMaterialGroup = group.type;
         this._selectSettingsTab?.('materials');
@@ -549,7 +550,7 @@ export class CabinetForm {
       partsEl.textContent = group.parts;
       const small = document.createElement('small');
       small.textContent = `${materialName} · ${colourName} · ${dimension(currentThickness)}`;
-      left.append(titleEl, partsEl, small);
+      left.append(swatchEl(materialName, colourName), titleEl, partsEl, small);
       const icon = document.createElement('i');
       icon.className = 'fa-solid fa-plus';
       icon.setAttribute('aria-hidden', 'true');
