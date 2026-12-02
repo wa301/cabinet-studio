@@ -1,0 +1,28 @@
+{
+  "name": "Cabinet Studio",
+  "short_name": "Cabinets",
+  "description": "Parametric cabinet design with 3D preview, panel drilling and DXF / ZIP manufacturing export.",
+  "id": "./",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f6f6f6",
+  "theme_color": "#f6f6f6",
+  "categories": ["productivity", "utilities", "design"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kitchen Layout",
+      "short_name": "Layout",
+      "url": "./kitchen-layout.html?source=pwa",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
