@@ -3,7 +3,7 @@ import { requestCad } from './cad-client.js?v=20261103s';
 import { basicPanelGeometry, machinedPanelGeometry } from './panel-mesh.js';
 import { createPanelMaterial, disposePanelMaterial } from './viewport-materials.js';
 import { addHardwareModels } from './hardware-view.js?v=20261106as';
-import { formatLength, isImperial, lengthInput, readLength, setUnits, unitLabel } from './units.js?v=20261020h';
+import { formatLength, isImperial, lengthInput, readLength, setUnitsFromProject, unitLabel } from './units.js?v=20261202a';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { downloadProjectFile } from './dxf-writer.js?v=20261106aq';
@@ -191,7 +191,7 @@ function persistSeedProject() {
 
 function render() {
   const savedUnits = currentProject?.cabinets?.[0]?.config?.units;
-  if (savedUnits) setUnits(savedUnits);
+  if (savedUnits) setUnitsFromProject(savedUnits);
   currentProject = normalizeProject(currentProject);
   currentInstances = getProjectInstances(currentProject);
   if (!currentInstances.length) {

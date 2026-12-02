@@ -1,7 +1,7 @@
 import { runnerPattern, runnerSettings } from './runner-layout.js?v=20261105g';
 import { frontLayout } from './front-layout.js?v=20261105j';
 import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-heights.js';
-import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, unitLabel } from './units.js?v=20261020h';
+import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261202a';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
 import { applyGlobalMaterialSelections, defaultStockMaterials } from './material-presets.js?v=20261106aq';
@@ -1435,7 +1435,7 @@ export class CabinetForm {
   }
 
   importConfig(data) {
-    if (data.units) setUnits(data.units);
+    if (data.units) setUnitsFromProject(data.units);
     this.config = this._normalizeConfig(data);
     this._render();
     this._emitChange();

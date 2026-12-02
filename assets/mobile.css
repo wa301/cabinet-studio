@@ -243,3 +243,29 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
   outline-offset: 2px;
 }
 #pwa-toast button:focus-visible { outline-color: #fff; }
+
+/* ---- Smaller type on phones ---------------------------------------------------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* stop Android font boosting */
+@media (max-width: 600px) {
+  body { font-size: 12px; }
+  .topbar-btn, .topbar-btn-primary { font-size: 11px; }
+  .topbar-btn i { font-size: 14px; }
+  .tablet-nav button { font-size: 11px; min-height: 46px; }
+  .tablet-nav button i { font-size: 16px; }
+  .settings-tabs button, .nesting-setup-tabs button, .tab, .mode-card, .mode-card-head { font-size: 11px; }
+  .sidebar-header h1 { font-size: 15px; }
+  .field label, .field-label, .field > span, label { font-size: 11px; }
+  input, select, textarea { font-size: 13px; }
+  .panel-name { font-size: 13px; }
+  .panel-dims { font-size: 11px; }
+  .panel-meta, .panel-row-main p, .viewport-hint, .help-text, small { font-size: 11px; }
+  #viewport-tools-toggle, .view-units select, .view-cube-control select { font-size: 12px; }
+  #viewport-container::after { font-size: 10px; }
+  html.lang-my body { line-height: 1.55; }
+  html.lang-my .topbar-btn, html.lang-my .topbar-btn-primary,
+  html.lang-my .tablet-nav button, html.lang-my .settings-tabs button,
+  html.lang-my .tab, html.lang-my .mode-card, html.lang-my .mode-card-head,
+  html.lang-my .nesting-setup-tabs button { font-size: 11px; }
+  html.lang-my .field label, html.lang-my label, html.lang-my .panel-meta { font-size: 11px; }
+  html.lang-my .panel-name { font-size: 13px; }
+}

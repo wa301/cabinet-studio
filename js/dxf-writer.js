@@ -1,4 +1,4 @@
-import { dimension, formatLength, isImperial, toDisplay, stockDimension, unitLabel } from './units.js?v=20261020h';
+import { dimension, formatLength, isImperial, toDisplay, stockDimension, unitLabel } from './units.js?v=20261202a';
 import { inferFrontMode } from './cabinet-math.js?v=20261106aq';
 import { HARDWARE_CATEGORIES, hardwareBom, selectedHardware } from './hardware-library.js?v=20261106aq';
 
@@ -24,7 +24,7 @@ function createDxfDocument(entitiesWriter, drillLayers = []) {
   pair(lines, 9, '$ACADVER');
   pair(lines, 1, 'AC1009');
   pair(lines, 9, '$INSUNITS');
-  pair(lines, 70, isImperial() ? 1 : 4);
+  pair(lines, 70, isImperial() ? 1 : unitLabel() === 'cm' ? 5 : 4);
   pair(lines, 0, 'ENDSEC');
 
   pair(lines, 0, 'SECTION');

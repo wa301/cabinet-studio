@@ -1,29 +1,37 @@
+// Display modes: 'metric' (mm), 'cm' (centimetres) and 'imperial' (inches).
+// Geometry and materials always stay in millimetres internally; 'cm' is only a
+// display/entry scale, so getUnits() reports 'metric' for it (materials, saved projects).
 let mode = 'metric';
-try { mode = localStorage.getItem('cabinet-studio-units') || mode; } catch {}
+try { const saved = localStorage.getItem('cabinet-studio-units'); if (['metric', 'cm', 'imperial'].includes(saved)) mode = saved; } catch {}
 export const isImperial = () => mode === 'imperial';
-export const unitLabel = () => isImperial() ? 'in' : 'mm';
+export const isCm = () => mode === 'cm';
+export const unitLabel = () => isImperial() ? 'in' : isCm() ? 'cm' : 'mm';
+const unitScale = () => isImperial() ? 25.4 : isCm() ? 10 : 1;
 export function setUnits(value) {
- mode = value === 'imperial' ? 'imperial' : 'metric';
+ mode = value === 'imperial' ? 'imperial' : value === 'cm' ? 'cm' : 'metric';
  try { localStorage.setItem('cabinet-studio-units', mode); } catch {}
 }
-export const getUnits = () => mode;
-export const toDisplay = mm => Number(mm) / (isImperial() ? 25.4 : 1);
+// Loading a saved project says 'metric'; keep the user's cm choice instead of resetting to mm.
+export const setUnitsFromProject = value => setUnits(value === 'metric' && isCm() ? 'cm' : value);
+export const getUnits = () => mode === 'imperial' ? 'imperial' : 'metric';
+export const getDisplayUnits = () => mode;
+export const toDisplay = mm => Number(mm) / unitScale();
 export function parseLength(value) {
  const text = String(value).trim().replace(/["″]/g, '').trim();
  const f = text.match(/^([+-]?)(?:(\d+)\s+)?(\d+)\/(\d+)$/);
  let n;
  if (f) { if (!Number(f[4])) return NaN; n = (Number(f[2] || 0) + Number(f[3]) / Number(f[4])) * (f[1] === '-' ? -1 : 1); }
  else n = text === '' ? NaN : Number(text);
- return n * (isImperial() ? 25.4 : 1);
+ return n * unitScale();
 }
-export const formatLength = mm => Number(toDisplay(mm).toFixed(3)).toString();
+export const formatLength = mm => Number(toDisplay(mm).toFixed(isCm() ? 2 : 3)).toString();
 export const dimension = mm => Number.isFinite(Number(mm)) ? `${formatLength(mm)} ${unitLabel()}` : '-';
 export function lengthInput(input) {
  input.dataset.length = 'true'; input.dataset.mm = input.value;
  input.value = formatLength(input.value); input.dataset.displayValue = input.value;
- if (isImperial()) { input.type = 'text'; input.inputMode = 'decimal'; input.placeholder = 'e.g. 24 or 23 3/4'; for (const a of ['min','max','step']) input.removeAttribute(a); }
+ if (isImperial() || isCm()) { input.type = 'text'; input.inputMode = 'decimal'; input.placeholder = isCm() ? 'e.g. 72.5' : 'e.g. 24 or 23 3/4'; for (const a of ['min','max','step']) input.removeAttribute(a); }
  if (!input.dataset.lengthListener) {
-  input.addEventListener('input', () => input.setCustomValidity(Number.isFinite(parseLength(input.value)) ? '' : 'Enter a decimal or fraction, e.g. 23 3/4.'));
+  input.addEventListener('input', () => input.setCustomValidity(Number.isFinite(parseLength(input.value)) ? '' : (isCm() ? 'Enter a number in cm, e.g. 72.5.' : 'Enter a decimal or fraction, e.g. 23 3/4.')));
   input.dataset.lengthListener = 'true';
  }
  return input;

@@ -1,6 +1,6 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
 import { initTabletViews } from './tablet-ui.js?v=20261102a';
-import { dimension, formatLength, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261020h';
+import { dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261202a';
 // main.js - Application entry point
 import { CabinetViewport } from './three-viewport.js?v=20261106as';
 import { CabinetForm } from './form-ui.js?v=20261106at';
@@ -69,14 +69,14 @@ function init() {
 
   form = new CabinetForm(formContainer, (config) => {
     if (currentProject) for (const cabinet of currentProject.cabinets) cabinet.config.units = getUnits();
-    document.getElementById('units-select').value = getUnits();
+    document.getElementById('units-select').value = getDisplayUnits();
     currentConfig = config;
     currentProject = updateActiveCabinetConfig(currentProject, config);
     refreshDerivedState();
   });
 
   const unitsSelect = document.getElementById('units-select');
-  unitsSelect.value = getUnits();
+  unitsSelect.value = getDisplayUnits();
   unitsSelect.addEventListener('change', () => form.setDisplayUnits(unitsSelect.value));
 
   document.getElementById('save-project-btn').addEventListener('click', () => {

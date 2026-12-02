@@ -90,7 +90,7 @@ assert.equal(fullSlats.length,11);
 assert.deepEqual(fullSlats[0],[{x:0,y:0},{x:0,y:700}]);
 assert.deepEqual(fullSlats.at(-1),[{x:500,y:0},{x:500,y:700}]);
 assert.deepEqual(doorSlatPaths(500,700,{detailInset:-1}),[]);
-const { lengthInput, readLength, setUnits, getUnits }=await import('../js/units.js?v=20261020h');
+const { lengthInput, readLength, setUnits, getUnits }=await import('../js/units.js?v=20261202a');
 const formSource=readFileSync(new URL('../js/form-ui.js',import.meta.url),'utf8');
 const method=formSource.slice(formSource.indexOf('  _routedDetailFields(group) {'),formSource.indexOf('  _drawerDetailFields() {'));
 const buildFields=runInNewContext(`({${method}})._routedDetailFields`,{lengthInput,getUnits});
