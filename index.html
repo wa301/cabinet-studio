@@ -16,7 +16,7 @@
   <meta name="description" content="Parametric cabinet design with 3D preview, panel drilling and DXF / ZIP manufacturing export.">
   <meta property="og:title" content="Cabinet Studio">
   <meta property="og:description" content="Parametric cabinet design with 3D preview, panel drilling and DXF / ZIP manufacturing export.">
-  <link rel="stylesheet" href="assets/view-cube.css?v=20261202f">
+  <link rel="stylesheet" href="assets/view-cube.css?v=20261203c">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +102,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 0 0 auto;
       min-width: 0;
     }
 
@@ -1619,43 +1620,8 @@
         display: block;
       }
 
-      /* In Phone Settings mode, keep 3D Preview live at top and Settings right below it */
-      #app[data-tablet-view="settings"] {
-        grid-template-rows: auto auto minmax(185px, 36dvh) minmax(0, 1fr);
-      }
-
-      #app[data-tablet-view="settings"] > #viewport-panel {
-        display: flex;
-        grid-row: 3;
-      }
-
       #app[data-tablet-view="settings"] > .sidebar-shell {
         display: flex;
-        grid-row: 4;
-      }
-
-      #app[data-tablet-view="settings"][data-mobile-3d="collapsed"] {
-        grid-template-rows: auto auto minmax(0, 1fr);
-      }
-
-      #app[data-tablet-view="settings"][data-mobile-3d="collapsed"] > #viewport-panel {
-        display: none;
-      }
-
-      #app[data-tablet-view="settings"][data-mobile-3d="collapsed"] > .sidebar-shell {
-        grid-row: 3;
-      }
-
-      #app[data-tablet-view="settings"] #viewport-panel .view-cube-control,
-      #app[data-tablet-view="settings"] #viewport-panel .viewport-top-tools,
-      #app[data-tablet-view="settings"] #viewport-panel #viewport-tools-toggle,
-      #app[data-tablet-view="settings"] #viewport-panel #cad-status,
-      #app[data-tablet-view="settings"] #viewport-container::after {
-        display: none !important;
-      }
-
-      .mobile-3d-toggle {
-        display: inline-flex;
       }
 
       #form-container,
@@ -1672,20 +1638,20 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/ui-theme.css?v=20261202f">
-  <link rel="stylesheet" href="assets/brand.css?v=20261202f">
-  <link rel="stylesheet" href="assets/mobile.css?v=20261203a">
-  <script src="js/i18n-my.js?v=20261202f"></script>
+  <link rel="stylesheet" href="assets/ui-theme.css?v=20261203c">
+  <link rel="stylesheet" href="assets/brand.css?v=20261203b">
+  <link rel="stylesheet" href="assets/mobile.css?v=20261203c">
+  <script src="js/i18n-my.js?v=20261203c"></script>
   <script src="js/i18n.js?v=20261201a"></script>
   <script src="js/theme.js?v=20261202d"></script>
   <script src="js/pwa.js?v=20261201a" defer></script>
   <script src="js/welcome.js?v=20261201a" defer></script>
-  <script type="module" src="js/quick-size.js?v=20261203a"></script>
-  <script type="module" src="js/cut-guide.js?v=20261203a"></script>
-  <script type="module" src="js/fullscreen.js?v=20261203a"></script>
+  <script type="module" src="js/quick-size.js?v=20261203c"></script>
+  <script type="module" src="js/cut-guide.js?v=20261203b"></script>
+  <script type="module" src="js/fullscreen.js?v=20261203b"></script>
 </head>
 <body>
-  <div id="app" data-tablet-view="preview">
+  <div id="app" data-tablet-view="preview" data-settings-collapsed="false">
     <div class="topbar">
       <div class="topbar-brand">
         <div class="brand-logo-slot" aria-hidden="true">
@@ -1697,6 +1663,10 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="topbar-btn topbar-guide-btn" type="button" id="open-guide-topbar" aria-label="Beginner Guide" title="Beginner Guide">
+          <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+          <span class="guide-topbar-label">Guide</span>
+        </button>
         <button class="topbar-btn" type="button" id="theme-toggle-btn" data-theme-toggle aria-label="Switch theme">
           <i class="fa-solid fa-sun" aria-hidden="true"></i>
           <span data-theme-label>Light</span>
@@ -1708,6 +1678,15 @@
             <i class="fa-solid fa-chevron-down menu-caret" aria-hidden="true"></i>
           </button>
           <div class="app-menu-dropdown hidden" id="app-menu-dropdown" role="menu" aria-hidden="true">
+            <button class="app-menu-item" type="button" id="open-calc-menu" role="menuitem">
+              <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+              <span>Calculator</span>
+            </button>
+            <button class="app-menu-item" type="button" id="open-guide-menu" role="menuitem">
+              <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+              <span>User Guide</span>
+            </button>
+            <div class="app-menu-divider" role="separator"></div>
             <button class="app-menu-item" type="button" id="import-btn" role="menuitem">
               <i class="fa-solid fa-file-import" aria-hidden="true"></i>
               <span>Import Project</span>
@@ -1749,16 +1728,28 @@
             <h1>Cabinet Settings</h1>
             <p class="sidebar-subtitle">Adjust size, doors & materials — updates 3D live</p>
           </div>
-          <button type="button" id="mobile-3d-toggle" class="mobile-3d-toggle" aria-pressed="true">
-            <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
-            <span>Hide 3D</span>
-          </button>
+          <div class="sidebar-header-actions">
+            <button type="button" id="open-guide-settings" class="sidebar-action-icon" aria-label="Beginner Guide" title="Beginner Guide">
+              <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="reset-settings-btn" class="sidebar-action-btn" title="Reset cabinet settings">
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+              <span>Reset</span>
+            </button>
+            <button type="button" id="collapse-settings-btn" class="sidebar-action-icon desktop-collapse-btn" aria-label="Collapse Settings" title="Collapse Settings" aria-expanded="true">
+              <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
       </div>
       <div id="form-container"></div>
     </aside>
     <div id="viewport-panel">
       <div class="viewport-project-shell">
+        <button type="button" id="expand-settings-btn" class="expand-settings-btn" hidden aria-label="Open Settings" title="Open Settings">
+          <i class="fa-solid fa-angles-right" aria-hidden="true"></i>
+          <span>Settings</span>
+        </button>
         <div class="project-tabs-rail">
           <div class="project-tabs" id="project-cabinet-tabs"></div>
         </div>
@@ -1770,36 +1761,38 @@
       </div>
       <div class="viewport-stage">
         <div id="viewport-container">
-        <label class="view-units" for="units-select">
-          <span>Units</span>
-          <select id="units-select">
-            <option value="metric">Metric (mm)</option>
-            <option value="cm">Metric (cm)</option>
-            <option value="ftin">Imperial (ft-in, tape)</option>
-            <option value="imperial">Imperial (inches)</option>
-          </select>
-        </label>
-          <button type="button" id="viewport-tools-toggle" aria-expanded="false" aria-controls="viewport-tools">
-            <i class="fa-solid fa-sliders" aria-hidden="true"></i><span>View</span>
-          </button>
-          <div class="viewport-top-tools" id="viewport-tools">
-            <button type="button" class="topbar-btn" id="export-step-btn" title="Active cabinet, closed, named solids with bores and rebates in millimetres.">Export STEP</button>
-            <label class="viewport-copies" for="project-copies-input">
-              <span>Copies</span>
-              <input id="project-copies-input" type="number" min="1" step="1" value="1">
-            </label>
-            <label class="viewport-toggle" for="exploded-view-toggle">
-              <input id="exploded-view-toggle" type="checkbox">
-              <span>Exploded view</span>
-            </label>
-            <label class="viewport-toggle" for="show-edges-toggle">
-              <input id="show-edges-toggle" type="checkbox" checked>
-              <span>Show Edges</span>
-            </label>
-            <label class="viewport-toggle" for="panel-opacity">
-              <span>Panel opacity</span>
-              <input id="panel-opacity" type="range" min="0" max="100" value="100">
-            </label>
+          <label class="view-units" for="units-select">
+            <span>Units</span>
+            <select id="units-select">
+              <option value="metric">Metric (mm)</option>
+              <option value="cm">Metric (cm)</option>
+              <option value="ftin">Imperial (ft-in, tape)</option>
+              <option value="imperial">Imperial (inches)</option>
+            </select>
+          </label>
+          <div class="viewport-hud-top-right">
+            <div class="viewport-top-tools" id="viewport-tools">
+              <button type="button" class="topbar-btn" id="export-step-btn" title="Active cabinet, closed, named solids with bores and rebates in millimetres.">Export STEP</button>
+              <label class="viewport-copies" for="project-copies-input">
+                <span>Copies</span>
+                <input id="project-copies-input" type="number" min="1" step="1" value="1">
+              </label>
+              <label class="viewport-toggle" for="exploded-view-toggle">
+                <input id="exploded-view-toggle" type="checkbox">
+                <span>Exploded view</span>
+              </label>
+              <label class="viewport-toggle" for="show-edges-toggle">
+                <input id="show-edges-toggle" type="checkbox" checked>
+                <span>Show Edges</span>
+              </label>
+              <label class="viewport-toggle" for="panel-opacity">
+                <span>Panel opacity</span>
+                <input id="panel-opacity" type="range" min="0" max="100" value="100">
+              </label>
+            </div>
+            <button type="button" id="viewport-tools-toggle" aria-expanded="false" aria-controls="viewport-tools">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Tools</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1840,6 +1833,38 @@
       <span>Delete</span>
     </button>
   </div>
+  <div id="reset-settings-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card reset-modal-card" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+      <div class="modal-head">
+        <div>
+          <h4 id="reset-modal-title">Reset Cabinet Settings</h4>
+          <p>Choose how to reset the active cabinet. You can undo right after.</p>
+        </div>
+        <button class="modal-close" id="reset-modal-close" type="button" aria-label="Close reset dialog">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="reset-modal-body">
+        <button type="button" class="reset-choice-btn" id="reset-defaults-btn">
+          <span class="reset-choice-icon"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></span>
+          <span>
+            <strong>Reset to Defaults</strong>
+            <small>Restore standard size, 2 doors, 2 shelves and default hardware.</small>
+          </span>
+        </button>
+        <button type="button" class="reset-choice-btn reset-choice-empty" id="reset-empty-btn">
+          <span class="reset-choice-icon"><i class="fa-regular fa-square" aria-hidden="true"></i></span>
+          <span>
+            <strong>Clear All Extras (Empty Box)</strong>
+            <small>Keep size &amp; materials, remove all doors, drawers, shelves, handles &amp; toe kick.</small>
+          </span>
+        </button>
+      </div>
+      <div class="reset-modal-foot">
+        <button type="button" class="topbar-btn" id="reset-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
   <div id="sheet-zoom-modal" class="modal-backdrop hidden" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sheet-zoom-title">
       <div class="modal-head">
@@ -1858,6 +1883,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="js/main.js?v=20261203a"></script>
+  <script type="module" src="js/main.js?v=20261203c"></script>
 </body>
 </html>

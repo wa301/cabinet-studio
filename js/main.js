@@ -1,13 +1,15 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
-import { initTabletViews } from './tablet-ui.js?v=20261202f';
-import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203a';
+import { initTabletViews } from './tablet-ui.js?v=20261203c';
+import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203b';
 // main.js - Application entry point
-import { CabinetViewport } from './three-viewport.js?v=20261202f';
-import { CabinetForm } from './form-ui.js?v=20261202f';
-import { computePanels } from './cabinet-math.js?v=20261106aq';
+import { CabinetViewport } from './three-viewport.js?v=20261203c';
+import { CabinetForm } from './form-ui.js?v=20261203c';
+import { computePanels, defaultCabinet } from './cabinet-math.js?v=20261106aq';
+import { enableAutoCalcInputs, openCalculatorForInput, openStandaloneCalculator } from './calculator-modal.js?v=20261203c';
+import { openUserGuide } from './guide-modal.js?v=20261203c';
 import { downloadManufacturingZip, downloadPanelDxf, downloadSheetDxf, downloadProjectFile } from './dxf-writer.js?v=20261106aq';
 import { buildNestingPlan } from './nesting.js?v=20261105h';
-import { applyGlobalMaterialSelections, STOCK_FIELDS, STOCK_THICKNESSES, sharedStockChoices, splitStockAppearance } from './material-presets.js?v=20261106aq';
+import { applyGlobalMaterialSelections, defaultStockMaterials, STOCK_FIELDS, STOCK_THICKNESSES, sharedStockChoices, splitStockAppearance } from './material-presets.js?v=20261106aq';
 import {
   addCabinet,
   buildProjectPanels,
@@ -56,8 +58,16 @@ function init() {
     finally { button.disabled = false; button.textContent = 'Export STEP'; }
   });
   initSheetModal();
+  initResetModal();
+  initSidebarCollapse();
   initProjectControls();
   initProjectTabMenu();
+  enableAutoCalcInputs();
+
+  document.getElementById('open-calc-menu')?.addEventListener('click', () => openStandaloneCalculator());
+  document.getElementById('open-guide-topbar')?.addEventListener('click', () => openUserGuide('basics'));
+  document.getElementById('open-guide-menu')?.addEventListener('click', () => openUserGuide('basics'));
+  document.getElementById('open-guide-settings')?.addEventListener('click', () => openUserGuide('basics'));
 
   document.getElementById('exploded-view-toggle')?.addEventListener('change', event => {
     viewport.setExploded(event.target.checked);
@@ -93,8 +103,7 @@ function init() {
 
   document.getElementById('open-layout-btn')?.addEventListener('click', () => {
     persistLayoutSeedProject();
-    const opened = window.open('kitchen-layout.html', '_blank', 'noopener');
-    if (!opened) window.location.href = 'kitchen-layout.html';
+    window.location.href = 'kitchen-layout.html';
   });
 
   document.getElementById('export-zip-btn').addEventListener('click', () => {
@@ -122,7 +131,7 @@ function init() {
           const project = normalizeProject(data);
           loadProject(project);
         } catch (err) {
-          alert('Invalid JSON file: ' + err.message);
+          window.cabinetStudioToast?.('Invalid JSON file: ' + err.message);
         }
       };
       reader.readAsText(file);
@@ -391,15 +400,23 @@ function initProjectTabMenu() {
       }
       if (action === 'delete') {
         if (currentProject.cabinets.length > 1) {
+          const previousProject = normalizeProject(currentProject);
           const cabinet = currentProject.cabinets.find((entry) => entry.id === projectTabMenuCabinetId);
-          const confirmed = window.confirm(`Delete "${cabinet?.name || 'this cabinet'}" from the project?`);
-          if (!confirmed) {
-            closeProjectTabMenu();
-            return;
-          }
           renamingCabinetId = null;
           currentProject = removeCabinet(currentProject, projectTabMenuCabinetId);
           loadProject(currentProject);
+          const deletedMsg = window.CabinetI18n?.t
+            ? `${window.CabinetI18n.t('Deleted')}: ${cabinet?.name || 'Cabinet'}`
+            : `Deleted "${cabinet?.name || 'Cabinet'}"`;
+          const undoLabel = window.CabinetI18n?.t ? window.CabinetI18n.t('Undo') : 'Undo';
+          window.cabinetStudioToast?.(deletedMsg, undoLabel, () => {
+            loadProject(previousProject);
+          }, 7000);
+        } else {
+          const minMsg = window.CabinetI18n?.t
+            ? window.CabinetI18n.t('At least one cabinet is required.')
+            : 'At least one cabinet is required.';
+          window.cabinetStudioToast?.(minMsg);
         }
       }
       closeProjectTabMenu();
@@ -666,6 +683,7 @@ function buildStockSelect(label, stockType, currentValue, currentThickness) {
         <div class="nesting-inline-input">
           <input type="number" step="any" data-stock-measured value="${escapeHtml(String(currentThickness))}">
           <em>${unitLabel()}</em>
+          <button type="button" class="field-calc-btn" data-nesting-calc aria-label="Calculator: Measured thickness" data-i18n-skip><i class="fa-solid fa-calculator" aria-hidden="true"></i></button>
         </div>
       </label>`}
     </div>
@@ -685,6 +703,7 @@ function buildNestingNumberField(label, nestingKey, value, unit, min, step) {
           step="${escapeHtml(String(step))}"
         />
         <em>${escapeHtml(unit)}</em>
+        <button type="button" class="field-calc-btn" data-nesting-calc="${escapeHtml(label)}" aria-label="Calculator: ${escapeHtml(label)}" data-i18n-skip><i class="fa-solid fa-calculator" aria-hidden="true"></i></button>
       </div>
     </label>
   `;
@@ -706,6 +725,14 @@ function bindNestingViewEvents(root, plan) {
       sheetWidth: nesting.sheetHeight, sheetHeight: nesting.sheetWidth,
     } });
   });
+  for (const calcBtn of root.querySelectorAll('[data-nesting-calc]')) {
+    calcBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const input = calcBtn.parentElement?.querySelector('input');
+      if (input) openCalculatorForInput(input, calcBtn.dataset.nestingCalc || 'Value');
+    });
+  }
   for (const button of root.querySelectorAll('[data-nesting-tab]')) {
     button.addEventListener('click', () => {
       nestingSettingsTab = button.dataset.nestingTab;
@@ -788,6 +815,102 @@ function bindNestingViewEvents(root, plan) {
     input.addEventListener('change', commit);
     input.addEventListener('blur', commit);
   }
+}
+
+function initSidebarCollapse() {
+  const app = document.getElementById('app');
+  const collapseBtn = document.getElementById('collapse-settings-btn');
+  const expandBtn = document.getElementById('expand-settings-btn');
+  if (!app || !collapseBtn || !expandBtn) return;
+
+  const setCollapsed = (collapsed) => {
+    app.dataset.settingsCollapsed = collapsed ? 'true' : 'false';
+    collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    expandBtn.hidden = !collapsed;
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  collapseBtn.addEventListener('click', () => setCollapsed(true));
+  expandBtn.addEventListener('click', () => setCollapsed(false));
+}
+
+function initResetModal() {
+  const openBtn = document.getElementById('reset-settings-btn');
+  const modal = document.getElementById('reset-settings-modal');
+  const closeBtn = document.getElementById('reset-modal-close');
+  const cancelBtn = document.getElementById('reset-cancel-btn');
+  const defaultsBtn = document.getElementById('reset-defaults-btn');
+  const emptyBtn = document.getElementById('reset-empty-btn');
+  if (!openBtn || !modal) return;
+
+  let returnEl = null;
+  const close = () => {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    returnEl?.focus?.({ preventScroll: true });
+  };
+  const open = () => {
+    returnEl = document.activeElement;
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    defaultsBtn?.focus();
+  };
+
+  const applyWithUndo = (nextConfig, toastMsg) => {
+    const prevSnapshot = JSON.parse(JSON.stringify(currentConfig));
+    form.importConfig(nextConfig);
+    close();
+    const t = window.CabinetI18n ? window.CabinetI18n.t : (s) => s;
+    if (window.cabinetStudioToast) {
+      window.cabinetStudioToast(t(toastMsg), t('Undo'), () => {
+        form.importConfig(prevSnapshot);
+      }, 8000);
+    }
+  };
+
+  openBtn.addEventListener('click', open);
+  closeBtn?.addEventListener('click', close);
+  cancelBtn?.addEventListener('click', close);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
+  });
+
+  defaultsBtn?.addEventListener('click', () => {
+    const base = defaultCabinet();
+    const u = getUnits();
+    Object.assign(base.materials, defaultStockMaterials(u));
+    base.units = u;
+    if (u === 'imperial') {
+      base.nesting.sheetWidth = 1219.2;
+      base.nesting.sheetHeight = 2438.4;
+      base.drawers.sideThickness = 12.7;
+      base.drawers.bottomThickness = 6.35;
+    }
+    applyWithUndo(base, 'Cabinet settings restored to defaults.');
+  });
+
+  emptyBtn?.addEventListener('click', () => {
+    const cur = JSON.parse(JSON.stringify(currentConfig || defaultCabinet()));
+    cur.front = { mode: 'doors' };
+    cur.doors = { ...(cur.doors || {}), count: 0, detailStyle: 'none' };
+    cur.drawers = { ...(cur.drawers || {}), count: 0, heights: [], manualHeights: [], detailStyle: 'none' };
+    cur.shelves = { ...(cur.shelves || {}), count: 0 };
+    cur.toeKick = { height: 0, setback: 0 };
+    cur.hardware = {
+      ...(cur.hardware || {}),
+      handleType: 'none',
+      joineryType: 'none',
+      library: {
+        ...(cur.hardware?.library || {}),
+        handles: 'custom',
+        joinery: 'custom',
+      },
+    };
+    applyWithUndo(cur, 'All doors, drawers, shelves and hardware cleared.');
+  });
 }
 
 function buildMetricCard(label, value) {

@@ -1,10 +1,11 @@
-// Beginner-friendly size controls on top of the 3D view: tap − / + to resize the cabinet.
+// Beginner-friendly size controls on top of the 3D view: tap − / +, drag slider, or open calculator.
 // It drives the real Width/Height/Depth fields, so everything else (parts, export) stays in sync.
-import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203a';
+import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203b';
+import { openCalculatorForInput } from './calculator-modal.js?v=20261203c';
 
 const KEYS = [['width', 'Width'], ['height', 'Height'], ['depth', 'Depth']];
-const RANGE = { width: [200, 2400], height: [200, 2400], depth: [200, 900] }; // mm limits for the slider
-const STEP_MM = { metric: 10, cm: 10, imperial: 25.4, ftin: 25.4 }; // 1 cm, or 1 inch on a tape
+const RANGE = { width: [200, 2400], height: [200, 2400], depth: [200, 900] };
+const STEP_MM = { metric: 10, cm: 10, imperial: 25.4, ftin: 25.4 };
 const MIN_MM = 100, MAX_MM = 4000;
 
 function field(key) { return document.querySelector(`#form-container [data-key="${key}"]`); }
@@ -30,14 +31,22 @@ function build(host) {
       <button type="button" class="qs-btn" data-d="-1" aria-label="${label} smaller">−</button>
       <input class="qs-val" data-qs="${key}" type="text" inputmode="decimal" aria-label="${label}" autocomplete="off">
       <button type="button" class="qs-btn" data-d="1" aria-label="${label} larger">+</button>
+      <button type="button" class="qs-calc-btn" data-qs-calc="${key}" aria-label="Calculator: ${label}" data-i18n-skip><i class="fa-solid fa-calculator" aria-hidden="true"></i></button>
       <input class="qs-range" data-qs-range="${key}" type="range" min="${RANGE[key][0]}" max="${RANGE[key][1]}" step="1" aria-label="${label} slider">`;
     body.appendChild(row);
   }
-  card.querySelector('.qs-head').addEventListener('click', e => {
+  card.querySelector('.qs-head').addEventListener('click', (e) => {
     const open = card.classList.toggle('collapsed') === false;
     e.currentTarget.setAttribute('aria-expanded', String(open));
   });
-  card.addEventListener('click', e => {
+  card.addEventListener('click', (e) => {
+    const calcBtn = e.target.closest('.qs-calc-btn');
+    if (calcBtn) {
+      const key = calcBtn.dataset.qsCalc;
+      const input = field(key);
+      if (input) openCalculatorForInput(input, KEYS.find(([k]) => k === key)?.[1] || key);
+      return;
+    }
     const btn = e.target.closest('.qs-btn');
     if (!btn) return;
     const key = btn.parentElement.querySelector('.qs-val').dataset.qs;
@@ -47,19 +56,19 @@ function build(host) {
     commit(input, readLength(input) + Number(btn.dataset.d) * step);
   });
   let pending = null;
-  card.addEventListener('input', e => {
+  card.addEventListener('input', (e) => {
     const r = e.target.closest('.qs-range');
     if (!r) return;
     const step = STEP_MM[getDisplayUnits()] || 10;
-    const mm = Math.round(Number(r.value) / step) * step; // snap to 1 cm or 1 inch
+    const mm = Math.round(Number(r.value) / step) * step;
     const input = field(r.dataset.qsRange);
     if (!input) return;
     const box = card.querySelector(`.qs-val[data-qs="${r.dataset.qsRange}"]`);
-    if (box) box.value = formatLength(mm);          // numbers move with the thumb
+    if (box) box.value = formatLength(mm);
     cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(() => commit(input, mm)); // rebuild the model at most once per frame
+    pending = requestAnimationFrame(() => commit(input, mm));
   });
-  card.addEventListener('change', e => {
+  card.addEventListener('change', (e) => {
     if (e.target.closest('.qs-range')) return;
     const box = e.target.closest('.qs-val');
     if (!box) return;
@@ -67,7 +76,10 @@ function build(host) {
     const mm = parseLength(box.value);
     if (input && Number.isFinite(mm) && mm > 0) commit(input, mm); else sync(card, true);
   });
-  if (matchMedia('(max-width: 600px)').matches) { card.classList.add('collapsed'); card.querySelector('.qs-head').setAttribute('aria-expanded', 'false'); }
+  if (matchMedia('(max-width: 768px)').matches) {
+    card.classList.add('collapsed');
+    card.querySelector('.qs-head').setAttribute('aria-expanded', 'false');
+  }
   host.appendChild(card);
   return card;
 }
@@ -89,6 +101,6 @@ function init() {
   if (!host || document.getElementById('quick-size')) return;
   const card = build(host);
   sync(card, true);
-  setInterval(() => sync(card, false), 400); // follows edits made in Settings, unit changes, loads
+  setInterval(() => sync(card, false), 400);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

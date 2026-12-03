@@ -1,7 +1,8 @@
 import { runnerPattern, runnerSettings } from './runner-layout.js?v=20261105g';
 import { frontLayout } from './front-layout.js?v=20261105j';
 import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-heights.js';
-import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261203a';
+import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261203b';
+import { openCalculatorForInput } from './calculator-modal.js?v=20261203c';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
 import { applyGlobalMaterialSelections, defaultStockMaterials, sharedStockChoices, splitStockAppearance, STOCK_FIELDS, STOCK_THICKNESSES } from './material-presets.js?v=20261106aq';
@@ -83,6 +84,7 @@ export class CabinetForm {
     this.config = this._normalizeConfig(initial);
     this._extraMaterialSets = [];
     this._openMaterialGroup = 'carcass';
+    this._collapsedSections = new Set();
     this._render();
   }
 
@@ -169,7 +171,10 @@ export class CabinetForm {
       }
     };
     entries.forEach(({ id, button }, index) => {
-      button.addEventListener('click', () => select(id));
+      button.addEventListener('click', () => {
+        select(id);
+        button.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      });
       button.addEventListener('keydown', event => {
         const offset = { ArrowRight: 1, ArrowLeft: -1, Home: -index, End: entries.length - 1 - index }[event.key];
         if (offset == null) return;
@@ -186,9 +191,13 @@ export class CabinetForm {
   _buildSection(form, title, fields) {
     if (!fields.length) return;
     const section = document.createElement('div');
-    section.className = 'form-section';
-    const titleRow = document.createElement('div');
-    titleRow.className = 'form-section-title';
+    const collapsed = this._collapsedSections?.has?.(title) === true;
+    section.className = 'form-section' + (collapsed ? ' is-collapsed' : '');
+
+    const titleBtn = document.createElement('button');
+    titleBtn.type = 'button';
+    titleBtn.className = 'form-section-title form-section-toggle';
+    titleBtn.setAttribute('aria-expanded', String(!collapsed));
 
     const iconWrap = document.createElement('span');
     iconWrap.className = 'form-section-icon';
@@ -199,15 +208,48 @@ export class CabinetForm {
 
     const h3 = document.createElement('h3');
     h3.textContent = title;
-    titleRow.append(iconWrap, h3);
-    section.appendChild(titleRow);
 
+    const chevron = document.createElement('i');
+    chevron.className = 'fa-solid fa-chevron-down form-section-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+
+    titleBtn.append(iconWrap, h3, chevron);
+    titleBtn.addEventListener('click', () => {
+      const nextCollapsed = !section.classList.contains('is-collapsed');
+      section.classList.toggle('is-collapsed', nextCollapsed);
+      titleBtn.setAttribute('aria-expanded', String(!nextCollapsed));
+      if (this._collapsedSections) {
+        if (nextCollapsed) this._collapsedSections.add(title);
+        else this._collapsedSections.delete(title);
+      }
+    });
+    section.appendChild(titleBtn);
+
+    const body = document.createElement('div');
+    body.className = 'form-section-body';
     for (const field of fields) {
-      section.appendChild(field);
+      body.appendChild(field);
     }
+    section.appendChild(body);
 
     form.appendChild(section);
     return section;
+  }
+
+  _makeCalcButton(input, labelText) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'field-calc-btn';
+    btn.title = 'Calculator';
+    btn.setAttribute('aria-label', `Calculator: ${labelText}`);
+    btn.setAttribute('data-i18n-skip', '');
+    btn.innerHTML = '<i class="fa-solid fa-calculator" aria-hidden="true"></i>';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openCalculatorForInput(input, labelText);
+    });
+    return btn;
   }
 
   _makeField(labelText, input, opts = {}) {
@@ -218,14 +260,23 @@ export class CabinetForm {
     div.appendChild(label);
 
     if (opts.unit === 'mm' && !input.dataset.holeList) lengthInput(input);
-    if (opts.unit) {
+    const wantsCalc = opts.calc !== false && !input.dataset?.holeList && (
+      opts.unit === 'mm' || opts.unit === '°' || input.type === 'number' || input.dataset?.length === 'true'
+    );
+
+    if (opts.unit || wantsCalc) {
       const wrap = document.createElement('div');
       wrap.className = 'input-wrap';
       wrap.appendChild(input);
-      const unitSpan = document.createElement('span');
-      unitSpan.className = 'unit';
-      unitSpan.textContent = opts.unit === 'mm' ? unitLabel() : opts.unit;
-      wrap.appendChild(unitSpan);
+      if (opts.unit) {
+        const unitSpan = document.createElement('span');
+        unitSpan.className = 'unit';
+        unitSpan.textContent = opts.unit === 'mm' ? unitLabel() : opts.unit;
+        wrap.appendChild(unitSpan);
+      }
+      if (wantsCalc) {
+        wrap.appendChild(this._makeCalcButton(input, labelText));
+      }
       div.appendChild(wrap);
     } else {
       div.appendChild(input);
@@ -284,9 +335,10 @@ export class CabinetForm {
 
   _setFrontMode(mode) {
     if (mode !== 'doors' && mode !== 'drawers') return;
+    const prevMode = this._frontMode();
     this.config.front = { ...(this.config.front || {}), mode };
     if (mode === 'doors') {
-      if ((this.config.doors?.count ?? 0) <= 0) this.config.doors.count = 2;
+      if (prevMode !== 'doors' && (this.config.doors?.count ?? 0) <= 0) this.config.doors.count = 2;
       if ((this.config.shelves?.count ?? 0) < 0) this.config.shelves.count = 0;
       if (this.config.shelves?.count == null) this.config.shelves.count = 2;
     } else {
@@ -465,23 +517,37 @@ export class CabinetForm {
   }
 
   _buildMaterialsOverviewStrip() {
-    const wrap = document.createElement('div');
-    wrap.className = 'materials-overview';
-    const header = document.createElement('div');
-    header.className = 'materials-overview-head';
+    const wrap = document.createElement('details');
+    wrap.className = 'materials-overview materials-overview-details';
+    if (this._materialsOverviewOpen) wrap.open = true;
+    wrap.addEventListener('toggle', () => {
+      this._materialsOverviewOpen = wrap.open;
+    });
+
+    const summary = document.createElement('summary');
+    summary.className = 'materials-overview-head';
+    const titleWrap = document.createElement('span');
+    titleWrap.className = 'materials-overview-title-wrap';
+    const chevron = document.createElement('i');
+    chevron.className = 'fa-solid fa-chevron-right materials-overview-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
     title.textContent = 'Materials in use';
+    titleWrap.append(chevron, title);
+
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
     editBtn.className = 'materials-overview-edit';
     editBtn.textContent = 'Edit';
-    editBtn.addEventListener('click', () => {
+    editBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       this._openMaterialGroup = 'carcass';
       this._selectSettingsTab?.('materials');
       this.form?.querySelector('#settings-tab-materials')?.focus();
     });
-    header.append(title, editBtn);
-    wrap.appendChild(header);
+    summary.append(titleWrap, editBtn);
+    wrap.appendChild(summary);
 
     const list = document.createElement('div');
     list.className = 'materials-overview-list';
@@ -646,7 +712,7 @@ export class CabinetForm {
         inline.className = 'nesting-inline-input';
         const em = document.createElement('em');
         em.textContent = unitLabel();
-        inline.append(measuredInput, em);
+        inline.append(measuredInput, em, this._makeCalcButton(measuredInput, `${group.label} measured thickness`));
         pair.appendChild(makeStockLabel('Measured thickness', inline, 'nesting-measured-thickness'));
       }
 
@@ -729,10 +795,11 @@ export class CabinetForm {
 
   _doorDetailFields() {
     const doorCount = this._createSelect([
+      { value: '0', label: '0 doors (open)' },
       { value: '1', label: '1 door' },
       { value: '2', label: '2 doors' },
     ], { 'data-key': 'doors.count' });
-    doorCount.value = String(Math.max(1, this.config.doors.count || 2));
+    doorCount.value = String(Math.max(0, this.config.doors.count ?? 2));
 
     const hingeSide = this._createSelect([
       { value: 'left', label: 'Left' },
@@ -741,10 +808,17 @@ export class CabinetForm {
     ], { 'data-key': 'doors.hingeSide' });
     hingeSide.value = this.config.doors.hingeSide;
 
+    const hingeField = this._makeField('Hinge side', hingeSide);
+    const syncDoorVisibility = () => {
+      hingeField.classList.toggle('hidden', doorCount.value === '0');
+    };
+    doorCount.addEventListener('change', syncDoorVisibility);
+    syncDoorVisibility();
+
     return [
       this._makeBlurb('Choose the door layout that suits this cabinet.'),
       this._makeField('Door layout', doorCount),
-      this._makeField('Hinge side', hingeSide),
+      hingeField,
       ...this._routedDetailFields('doors'),
     ];
   }
@@ -1038,6 +1112,7 @@ export class CabinetForm {
       unit.className = 'unit';
       unit.textContent = unitLabel();
       wrap.appendChild(unit);
+      wrap.appendChild(this._makeCalcButton(input, `Drawer ${idx + 1} height`));
       const lock = document.createElement('button');
       lock.type = 'button';
       lock.className = 'drawer-height-lock';
@@ -1699,9 +1774,12 @@ export class CabinetForm {
 
     config.units = getUnits();
     config.front = { ...(config.front || {}), mode: this._frontMode() };
-    config.doors.count = parseInt(form.querySelector('[data-key="doors.count"]')?.value ?? config.doors.count, 10) || config.doors.count || 0;
-    config.drawers.count = parseInt(form.querySelector('[data-key="drawers.count"]')?.value ?? config.drawers.count, 10) || config.drawers.count || 0;
-    config.shelves.count = parseInt(form.querySelector('[data-key="shelves.count"]')?.value ?? config.shelves.count, 10) || 0;
+    const rawDoors = parseInt(form.querySelector('[data-key="doors.count"]')?.value, 10);
+    config.doors.count = Number.isNaN(rawDoors) ? (config.doors.count ?? 0) : rawDoors;
+    const rawDrawers = parseInt(form.querySelector('[data-key="drawers.count"]')?.value, 10);
+    config.drawers.count = Number.isNaN(rawDrawers) ? (config.drawers.count ?? 0) : rawDrawers;
+    const rawShelves = parseInt(form.querySelector('[data-key="shelves.count"]')?.value, 10);
+    config.shelves.count = Number.isNaN(rawShelves) ? (config.shelves.count ?? 0) : rawShelves;
 
     const heightInputs = form.querySelectorAll('.drawer-height-input');
     if (heightInputs.length > 0) {
