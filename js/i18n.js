@@ -118,13 +118,20 @@
 
   function startObserver() {
     if (observer) return;
-    observer = new MutationObserver(records => {
-      if (lang === 'en') return;
+    let queue = [], scheduled = false;
+    const flush = () => { // one pass per frame instead of one per mutation burst
+      scheduled = false;
+      const records = queue; queue = [];
       for (const r of records) {
         if (r.type === 'characterData') applyText(r.target);
         else if (r.type === 'attributes') applyAttrs(r.target);
         else r.addedNodes.forEach(applyTree);
       }
+    };
+    observer = new MutationObserver(records => {
+      if (lang === 'en') return;
+      queue.push(...records);
+      if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
     });
     observer.observe(document.body, {
       subtree: true, childList: true, characterData: true,

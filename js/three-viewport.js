@@ -32,7 +32,7 @@ export class CabinetViewport {
     this.fogColor = this.theme === 'light' ? 0xf5f4f0 : 0x141416;
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2)); // phones: fewer pixels, steadier frame rate
     this.renderer.setClearColor(this.fogColor);
     container.appendChild(this.renderer.domElement);
 

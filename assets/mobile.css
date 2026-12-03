@@ -497,3 +497,36 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 
 
+
+/* ---- Tape keys + dark select sheet ---------------------------------------------------- */
+#tape-keys { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; display: none; gap: 4px; padding: 6px 8px; overflow-x: auto; background: var(--panel-bottom, #18181c); border-top: 1px solid var(--line-strong, #444); }
+#tape-keys.show { display: flex; }
+#tape-keys button { flex: 1 0 auto; min-width: 40px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong, #555); border-radius: 10px; background: var(--surface-raised, #2a2a2f); color: var(--text-strong, #fff); font: 700 16px var(--font-body, system-ui, sans-serif); }
+#tape-keys button:active { background: var(--accent, #c96832); }
+
+#select-sheet { position: fixed; inset: 0; z-index: 3100; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
+#select-sheet .ss-card { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 82dvh; border-radius: 16px 16px 0 0; background: var(--panel-bottom, #1b1b1f); color: var(--text-strong, #f3f1ed); border: 1px solid var(--line-strong, #444); padding-bottom: env(safe-area-inset-bottom); }
+#select-sheet .ss-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line-strong, #444); font-size: 15px; }
+#select-sheet .ss-close { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong, #555); border-radius: 10px; background: var(--surface-raised, #2a2a2f); color: inherit; font: 700 13px inherit; }
+#select-sheet .ss-help { margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.7; background: rgba(217,124,70,.12); border-bottom: 1px solid var(--line-strong, #444); }
+#select-sheet .ss-list { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#select-sheet .ss-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line, #2c2c31); background: transparent; color: inherit; text-align: left; font: 500 14px/1.5 var(--font-body, system-ui, sans-serif); }
+#select-sheet .ss-row[aria-selected="true"] { background: rgba(217,124,70,.18); font-weight: 700; }
+#select-sheet .ss-dot { flex: none; width: 18px; height: 18px; border: 2px solid var(--muted, #9a978f); border-radius: 50%; }
+#select-sheet .ss-row[aria-selected="true"] .ss-dot { border-color: var(--accent, #d97c46); background: radial-gradient(circle, var(--accent, #d97c46) 45%, transparent 50%); }
+#select-sheet button:focus-visible { outline: 2px solid var(--accent, #d97c46); outline-offset: -2px; }
+
+/* ---- Phones: Settings is the home screen; the 3D-only view opens with the Full button ----- */
+@media (max-width: 768px) {
+  .tablet-nav button[data-tablet-view="preview"] { display: none !important; }
+  .tablet-nav { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } /* big GPU cost on phones */
+}
+
+/* Phones: Settings home screen = 3D model on top, all settings underneath. */
+@media (max-width: 768px) {
+  #app[data-tablet-view="settings"]:not(.is-fullscreen) { grid-template-rows: auto auto minmax(150px, 34dvh) minmax(0, 1fr); }
+  #app[data-tablet-view="settings"]:not(.is-fullscreen) > #viewport-panel { display: flex; grid-row: 3; }
+  #app[data-tablet-view="settings"]:not(.is-fullscreen) > .sidebar-shell { grid-row: 4; }
+  #app[data-tablet-view="settings"]:not(.is-fullscreen) .project-tabs { display: none; }
+}

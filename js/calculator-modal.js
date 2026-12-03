@@ -1,7 +1,7 @@
 // Construction Calculator Modal (Guided + Classic Construction Master Modes)
 // Supports mm, cm, m, yds, inches, and fractional feet-inches (e.g. 2' 7 1/2"),
 // area/volume/right-triangle (Pitch/Rise/Run/Diag), workshop Solutions, and live field Apply.
-import { formatLength, getDisplayUnits, parseLength, unitLabel } from './units.js?v=20261203d';
+import { formatLength, getDisplayUnits, parseLength, unitLabel } from './units.js?v=20261203e';
 
 const MM_PER_INCH = 25.4;
 const MM_PER_FOOT = 304.8;

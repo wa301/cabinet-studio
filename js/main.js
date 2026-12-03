@@ -1,8 +1,8 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
-import { initTabletViews } from './tablet-ui.js?v=20261203c';
-import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203d';
+import { initTabletViews } from './tablet-ui.js?v=20261203e';
+import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203e';
 // main.js - Application entry point
-import { CabinetViewport } from './three-viewport.js?v=20261203c';
+import { CabinetViewport } from './three-viewport.js?v=20261203e';
 import { CabinetForm } from './form-ui.js?v=20261203c';
 import { computePanels, defaultCabinet } from './cabinet-math.js?v=20261106aq';
 import { enableAutoCalcInputs, openCalculatorForInput, openStandaloneCalculator } from './calculator-modal.js?v=20261203c';

@@ -468,6 +468,7 @@ window.CABINET_I18N.my = {
   // Patterns for text that contains numbers or names. Each entry: [regex, template].
   // $1… are captures; {t:N} means "translate capture N".
   rules: [
+    [/^Pull — (.+) centres$/, 'လက်ကိုင် — အပေါက်အကွာ $1'],
     [/^(.+) (White|Storm Grey|Black|Natural|Raw)$/, '{t:1} {t:2}'],
     [/^(.+) remaining\. Add another drawer\?$/, '$1 ကျန်သည်။ အံဆွဲ ထပ်ထည့်မလား?'],
     [/^Add (.+) more across the drawer fronts\. Target total: (.+)$/, 'အံဆွဲ မျက်နှာများတွင် $1 ထပ်ပေါင်းပါ။ စုစုပေါင်း: $2'],

@@ -1,6 +1,6 @@
 // Beginner-friendly size controls on top of the 3D view: tap − / +, drag slider, or open calculator.
 // It drives the real Width/Height/Depth fields, so everything else (parts, export) stays in sync.
-import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203d';
+import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203e';
 import { openCalculatorForInput } from './calculator-modal.js?v=20261203c';
 
 const KEYS = [['width', 'Width'], ['height', 'Height'], ['depth', 'Depth']];
