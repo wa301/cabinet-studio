@@ -1,6 +1,6 @@
 // Beginner-friendly size controls on top of the 3D view: tap − / + to resize the cabinet.
 // It drives the real Width/Height/Depth fields, so everything else (parts, export) stays in sync.
-import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261202d';
+import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203a';
 
 const KEYS = [['width', 'Width'], ['height', 'Height'], ['depth', 'Depth']];
 const RANGE = { width: [200, 2400], height: [200, 2400], depth: [200, 900] }; // mm limits for the slider

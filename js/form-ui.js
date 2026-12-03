@@ -1,10 +1,9 @@
 import { runnerPattern, runnerSettings } from './runner-layout.js?v=20261105g';
 import { frontLayout } from './front-layout.js?v=20261105j';
 import { additionalDrawerHeight, distributeDrawerHeights } from './drawer-heights.js';
-import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261202d';
+import { dimension, formatLength, parseLength, getUnits, lengthInput, readLength, setUnits, setUnitsFromProject, unitLabel } from './units.js?v=20261203a';
 // form-ui.js - Build and manage the cabinet config form
 import { computePanels, defaultCabinet, inferFrontMode, validateCabinet } from './cabinet-math.js?v=20261106aq';
-import { swatchEl } from './swatches.js?v=20261202k';
 import { applyGlobalMaterialSelections, defaultStockMaterials, sharedStockChoices, splitStockAppearance, STOCK_FIELDS, STOCK_THICKNESSES } from './material-presets.js?v=20261106aq';
 import { CONNECTOR_REFERENCES, HARDWARE_CATEGORIES, HARDWARE_LIBRARY, THIN_HINGE_SCREWS, applyHardwarePreset, hardwarePreset, selectedHardware } from './hardware-library.js?v=20261106aq';
 
@@ -497,14 +496,21 @@ export class CabinetForm {
       btn.type = 'button';
       btn.className = 'materials-overview-row';
       btn.title = `${group.parts} — click to edit`;
+      const leftWrap = document.createElement('span');
+      leftWrap.className = 'materials-overview-left';
+      const swatch = document.createElement('span');
+      swatch.className = 'material-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.background = this._stockSwatchColor(appearance.material, colour);
       const nameSpan = document.createElement('span');
       nameSpan.className = 'materials-overview-role';
       nameSpan.textContent = group.label;
+      leftWrap.append(swatch, nameSpan);
       const valSpan = document.createElement('strong');
       valSpan.className = 'materials-overview-val';
       const colourPart = colour && colour !== 'Unspecified' ? ` · ${colour}` : '';
       valSpan.textContent = `${appearance.material}${colourPart} · ${dimension(thickness)}`;
-      btn.append(swatchEl(appearance.material, colour), nameSpan, valSpan);
+      btn.append(leftWrap, valSpan);
       btn.addEventListener('click', () => {
         this._openMaterialGroup = group.type;
         this._selectSettingsTab?.('materials');
@@ -518,6 +524,21 @@ export class CabinetForm {
     }
     wrap.appendChild(list);
     return wrap;
+  }
+
+  _stockSwatchColor(materialName = '', colourName = '') {
+    const col = String(colourName).toLowerCase();
+    const mat = String(materialName).toLowerCase();
+    if (col === 'white') return '#f5f4ef';
+    if (col === 'storm grey') return '#7f848c';
+    if (col === 'black') return '#222428';
+    if (col === 'natural') return mat.includes('oak') ? '#bd8a52' : '#d8ba8b';
+    if (col === 'raw') return '#a5845e';
+    if (mat.includes('oak')) return '#bd8a52';
+    if (mat.includes('birch') || mat.includes('ply')) return '#dfc294';
+    if (mat.includes('hardboard')) return '#7d5b3e';
+    if (mat.includes('mdf')) return '#b9a892';
+    return '#d8d5ce';
   }
 
   _materialsFields() {
@@ -543,14 +564,21 @@ export class CabinetForm {
 
       const summary = document.createElement('summary');
       const left = document.createElement('span');
+      const titleRow = document.createElement('span');
+      titleRow.className = 'stock-summary-title';
+      const swatch = document.createElement('span');
+      swatch.className = 'material-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.background = this._stockSwatchColor(materialName, colourName);
       const titleEl = document.createElement('strong');
       titleEl.textContent = group.label;
+      titleRow.append(swatch, titleEl);
       const partsEl = document.createElement('em');
       partsEl.className = 'stock-parts-note';
       partsEl.textContent = group.parts;
       const small = document.createElement('small');
       small.textContent = `${materialName} · ${colourName} · ${dimension(currentThickness)}`;
-      left.append(swatchEl(materialName, colourName), titleEl, partsEl, small);
+      left.append(titleRow, partsEl, small);
       const icon = document.createElement('i');
       icon.className = 'fa-solid fa-plus';
       icon.setAttribute('aria-hidden', 'true');

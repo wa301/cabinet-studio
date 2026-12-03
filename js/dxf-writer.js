@@ -1,4 +1,4 @@
-import { dimension, formatLength, isImperial, toDisplay, stockDimension, unitLabel } from './units.js?v=20261202d';
+import { dimension, formatLength, isImperial, toDisplay, stockDimension, unitLabel } from './units.js?v=20261203a';
 import { inferFrontMode } from './cabinet-math.js?v=20261106aq';
 import { HARDWARE_CATEGORIES, hardwareBom, selectedHardware } from './hardware-library.js?v=20261106aq';
 

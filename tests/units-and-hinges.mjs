@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { setUnits, parseLength, formatLength, readLength } from '../js/units.js?v=20261202d';
+import { setUnits, parseLength, formatLength, readLength } from '../js/units.js?v=20261203a';
 import { defaultCabinet, computePanels } from '../js/cabinet-math.js';
 import { applyGlobalMaterialSelections } from '../js/material-presets.js';
 import { createProjectFromConfig, normalizeProject } from '../js/project-io.js';
@@ -148,7 +148,7 @@ for (const material of shared.materials) {
 }
 console.log('PASS: all stock roles accept every shared material, colour and thickness; matching parts nest together');
 
-const {stockDimension} = await import('../js/units.js?v=20261202d');
+const {stockDimension} = await import('../js/units.js?v=20261203a');
 setUnits('imperial');
 assert.equal(stockDimension({thickness:18,stockUnits:'metric'}),'18 mm');
 assert.equal(stockDimension({thickness:19.05,stockUnits:'imperial'}),'3/4 in');
