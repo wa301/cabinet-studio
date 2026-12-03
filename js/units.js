@@ -52,7 +52,7 @@ export function lengthInput(input) {
  input.dataset.length = 'true'; input.dataset.mm = input.value;
  if (isImperial() || isCm()) input.type = 'text'; // number inputs would blank 2' 7 1/2"
  input.value = formatLength(input.value); input.dataset.displayValue = input.value;
- if (isImperial() || isCm()) { input.type = 'text'; input.inputMode = 'decimal'; input.placeholder = isCm() ? 'e.g. 72.5' : isFtIn() ? 'e.g. 2\' 7 1/2' : 'e.g. 24 or 23 3/4'; for (const a of ['min','max','step']) input.removeAttribute(a); }
+ if (isImperial() || isCm()) { input.type = 'text'; input.inputMode = isFtIn() ? 'text' : 'decimal'; input.placeholder = isCm() ? 'e.g. 72.5' : isFtIn() ? 'e.g. 2\' 7 1/2' : 'e.g. 24 or 23 3/4'; for (const a of ['min','max','step']) input.removeAttribute(a); }
  if (!input.dataset.lengthListener) {
   input.addEventListener('input', () => input.setCustomValidity(Number.isFinite(parseLength(input.value)) ? '' : (isCm() ? 'Enter a number in cm, e.g. 72.5.' : isFtIn() ? 'Enter feet and inches, e.g. 2\' 7 1/2.' : 'Enter a decimal or fraction, e.g. 23 3/4.')));
   input.dataset.lengthListener = 'true';

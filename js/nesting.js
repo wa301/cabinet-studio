@@ -1,4 +1,4 @@
-import { dimension, formatLength, stockDimension, unitLabel } from './units.js?v=20261203a';
+import { dimension, formatLength, stockDimension, unitLabel } from './units.js?v=20261203d';
 function clampPositive(value, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : fallback;

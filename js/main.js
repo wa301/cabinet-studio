@@ -1,6 +1,6 @@
 import { downloadCabinetStep } from './step-writer.js?v=20261103s';
 import { initTabletViews } from './tablet-ui.js?v=20261203c';
-import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203b';
+import { isFtIn as isFtInMode, dimension, formatLength, getDisplayUnits, getUnits, lengthInput, readLength, stockDimension, unitLabel } from './units.js?v=20261203d';
 // main.js - Application entry point
 import { CabinetViewport } from './three-viewport.js?v=20261203c';
 import { CabinetForm } from './form-ui.js?v=20261203c';
@@ -62,7 +62,8 @@ function init() {
   initSidebarCollapse();
   initProjectControls();
   initProjectTabMenu();
-  enableAutoCalcInputs();
+  // Number fields type normally; the calculator opens only from its own icon button.
+  // enableAutoCalcInputs();
 
   document.getElementById('open-calc-menu')?.addEventListener('click', () => openStandaloneCalculator());
   document.getElementById('open-guide-topbar')?.addEventListener('click', () => openUserGuide('basics'));

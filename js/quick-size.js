@@ -1,6 +1,6 @@
 // Beginner-friendly size controls on top of the 3D view: tap − / +, drag slider, or open calculator.
 // It drives the real Width/Height/Depth fields, so everything else (parts, export) stays in sync.
-import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203b';
+import { formatLength, readLength, getDisplayUnits, parseLength } from './units.js?v=20261203d';
 import { openCalculatorForInput } from './calculator-modal.js?v=20261203c';
 
 const KEYS = [['width', 'Width'], ['height', 'Height'], ['depth', 'Depth']];
@@ -29,7 +29,7 @@ function build(host) {
     row.className = 'qs-row';
     row.innerHTML = `<span class="qs-label">${label}</span>
       <button type="button" class="qs-btn" data-d="-1" aria-label="${label} smaller">−</button>
-      <input class="qs-val" data-qs="${key}" type="text" inputmode="decimal" aria-label="${label}" autocomplete="off">
+      <input class="qs-val" data-qs="${key}" type="text" inputmode="text" aria-label="${label}" autocomplete="off">
       <button type="button" class="qs-btn" data-d="1" aria-label="${label} larger">+</button>
       <button type="button" class="qs-calc-btn" data-qs-calc="${key}" aria-label="Calculator: ${label}" data-i18n-skip><i class="fa-solid fa-calculator" aria-hidden="true"></i></button>
       <input class="qs-range" data-qs-range="${key}" type="range" min="${RANGE[key][0]}" max="${RANGE[key][1]}" step="1" aria-label="${label} slider">`;
